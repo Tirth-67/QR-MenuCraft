@@ -10,11 +10,16 @@ It has **two separate experiences**:
 
 ## Preview
 
-### Landing Page & Chef Basil AI Guide
+### Landing Page & Chef Basil AI Guide (Light & Dark Themes)
 ![MenuCraft Landing Page](docs/screenshots/landing-page.png)
+![MenuCraft Landing Page — Dark Theme](docs/screenshots/landing-dark.png)
+
+### Owner Dashboard (Dark Theme)
+![MenuCraft Owner Dashboard](docs/screenshots/dashboard-dark.png)
 
 ### Customer Digital Menu (Veg & Non-Veg + Live Cart)
-![Customer Digital Menu](docs/screenshots/customer-menu-desktop.png)
+![Customer Digital Menu — Light Theme](docs/screenshots/customer-menu-desktop.png)
+![Customer Digital Menu — Dark Theme](docs/screenshots/customer-menu-dark.png)
 
 ### Indian & World Cuisines Explorer (36 Dishes across 17 Cuisines)
 ![World Cuisines Showcase](docs/screenshots/world-cuisines.png)
