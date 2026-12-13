@@ -7,7 +7,7 @@
 <div class="qr-grid">
   <!-- Printable QR Card -->
   <div class="qr-preview-box">
-    <img src="{{ url_for('static', filename='generated_qr/' ~ qr_filename) }}" alt="QR Code for {{ restaurant.name }}">
+    <img src="{{ url_for('serve_qr', filename=qr_filename) }}" alt="QR Code for {{ restaurant.name }}">
     <div style="margin-top:16px;" class="no-print">
       <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
         <a href="{{ url_for('download_qr') }}" class="btn btn-primary btn-sm">Download PNG</a>

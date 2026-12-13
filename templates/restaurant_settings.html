@@ -88,7 +88,7 @@
         <input class="form-control" type="file" id="logo" name="logo" accept=".jpg,.jpeg,.png,.webp">
         {% if restaurant.logo_filename %}
           <div style="display:flex; align-items:center; gap:14px; margin-top:10px;">
-            <img src="{{ url_for('static', filename='uploads/' ~ restaurant.logo_filename) }}" alt="Restaurant logo" style="width:64px; height:64px; object-fit:cover; border-radius:12px; border:1px solid var(--border);">
+            <img src="{{ url_for('serve_upload', filename=restaurant.logo_filename) }}" alt="Restaurant logo" style="width:64px; height:64px; object-fit:cover; border-radius:12px; border:1px solid var(--border);">
             <label class="checkbox-row">
               <input type="checkbox" name="remove_logo">
               <span>Remove current logo</span>

@@ -19,6 +19,7 @@ from flask import (
     render_template,
     request,
     send_file,
+    send_from_directory,
     url_for,
 )
 from flask_login import current_user, login_required
@@ -74,24 +75,43 @@ def _load_or_create_secret_key(instance_path: str) -> str:
     return generated
 
 
+def _resolve_base_url() -> str:
+    """Resolve public BASE_URL from env or Vercel deployment environment variables."""
+    if os.environ.get("BASE_URL"):
+        return os.environ["BASE_URL"].strip().rstrip("/")
+    if os.environ.get("VERCEL_PROJECT_PRODUCTION_URL"):
+        return f"https://{os.environ['VERCEL_PROJECT_PRODUCTION_URL'].strip()}"
+    if os.environ.get("VERCEL_URL"):
+        return f"https://{os.environ['VERCEL_URL'].strip()}"
+    return "http://127.0.0.1:5000"
+
+
 def create_app(test_config: dict | None = None) -> Flask:
     """Create and configure the Flask application."""
     app = Flask(__name__, instance_relative_config=True)
+    is_vercel = bool(os.environ.get("VERCEL"))
 
-    os.makedirs(app.instance_path, exist_ok=True)
-    upload_folder = os.path.join(app.root_path, "static", "uploads")
-    qr_folder = os.path.join(app.root_path, "static", "generated_qr")
-    os.makedirs(upload_folder, exist_ok=True)
-    os.makedirs(qr_folder, exist_ok=True)
+    if is_vercel and not test_config:
+        secret_dir = "/tmp"
+        db_path = "/tmp/menucraft.db"
+        upload_folder = "/tmp/uploads"
+        qr_folder = "/tmp/generated_qr"
+    else:
+        os.makedirs(app.instance_path, exist_ok=True)
+        secret_dir = app.instance_path
+        db_path = os.path.join(app.instance_path, "menucraft.db")
+        upload_folder = os.path.join(app.root_path, "static", "uploads")
+        qr_folder = os.path.join(app.root_path, "static", "generated_qr")
 
     app.config.from_mapping(
-        SECRET_KEY=_load_or_create_secret_key(app.instance_path),
-        DATABASE=os.path.join(app.instance_path, "menucraft.db"),
-        BASE_URL=os.environ.get("BASE_URL", "http://127.0.0.1:5000"),
+        SECRET_KEY=_load_or_create_secret_key(secret_dir),
+        DATABASE=db_path,
+        BASE_URL=_resolve_base_url(),
         UPLOAD_FOLDER=upload_folder,
         QR_FOLDER=qr_folder,
         MAX_CONTENT_LENGTH=5 * 1024 * 1024,  # 5 MB
         SESSION_COOKIE_HTTPONLY=True,
+        SESSION_COOKIE_SECURE=is_vercel,
         SESSION_COOKIE_SAMESITE="Lax",
         WTF_CSRF_TIME_LIMIT=3600,
     )
@@ -160,6 +180,14 @@ def create_app(test_config: dict | None = None) -> Flask:
             )
             db.commit()
         return qr_filename, menu_url
+
+    @app.route("/media/uploads/<path:filename>")
+    def serve_upload(filename: str):
+        return send_from_directory(app.config["UPLOAD_FOLDER"], Path(filename).name)
+
+    @app.route("/media/qr/<path:filename>")
+    def serve_qr(filename: str):
+        return send_from_directory(app.config["QR_FOLDER"], Path(filename).name)
 
     # ------------------------------------------------------------------
     # Public Marketing Landing Page & World Cuisines Showcase

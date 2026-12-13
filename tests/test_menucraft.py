@@ -249,7 +249,9 @@ def test_full_restaurant_lifecycle_and_whatsapp_order(app_ctx):
     qr_page = client.get("/dashboard/qr")
     assert qr_page.status_code == 200
     assert b"http://127.0.0.1:5000/menu/cafe-aroma" in qr_page.data
-    assert any(qr_dir.glob("qr_cafe-aroma_*.png"))
+    qr_files = list(qr_dir.glob("qr_cafe-aroma_*.png"))
+    assert qr_files
+    assert client.get(f"/media/qr/{qr_files[0].name}").status_code == 200
 
     dl_res = client.get("/dashboard/qr/download")
     assert dl_res.status_code == 200

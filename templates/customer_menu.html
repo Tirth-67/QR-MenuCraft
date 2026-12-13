@@ -21,7 +21,7 @@
       <div class="rest-hero-card">
         <div class="rest-logo-box">
           {% if restaurant.logo_filename %}
-            <img src="{{ url_for('static', filename='uploads/' ~ restaurant.logo_filename) }}" alt="{{ restaurant.name }} logo">
+            <img src="{{ url_for('serve_upload', filename=restaurant.logo_filename) }}" alt="{{ restaurant.name }} logo">
           {% else %}
             <span>{{ restaurant.name[:2]|upper }}</span>
           {% endif %}
@@ -130,7 +130,7 @@
                 data-item-desc="{{ item.description }}"
                 data-item-diet="{{ item.dietary_type }}"
                 data-item-available="{{ item.is_available }}"
-                data-item-image="{{ url_for('static', filename='uploads/' ~ item.image_filename) if item.image_filename else '' }}"
+                data-item-image="{{ url_for('serve_upload', filename=item.image_filename) if item.image_filename else '' }}"
               >
                 <div class="dish-info">
                   <div class="dish-badges">
@@ -145,7 +145,7 @@
                 </div>
                 <div class="dish-media-col">
                   {% if item.image_filename %}
-                    <img class="dish-thumb" src="{{ url_for('static', filename='uploads/' ~ item.image_filename) }}" alt="{{ item.name }}">
+                    <img class="dish-thumb" src="{{ url_for('serve_upload', filename=item.image_filename) }}" alt="{{ item.name }}">
                   {% else %}
                     <div class="dish-thumb-empty">
                       <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/></svg>
@@ -184,7 +184,7 @@
                 data-item-desc="{{ item.description }}"
                 data-item-diet="{{ item.dietary_type }}"
                 data-item-available="{{ item.is_available }}"
-                data-item-image="{{ url_for('static', filename='uploads/' ~ item.image_filename) if item.image_filename else '' }}"
+                data-item-image="{{ url_for('serve_upload', filename=item.image_filename) if item.image_filename else '' }}"
               >
                 <div class="dish-info">
                   <div class="dish-badges">
@@ -205,7 +205,7 @@
 
                 <div class="dish-media-col">
                   {% if item.image_filename %}
-                    <img class="dish-thumb" src="{{ url_for('static', filename='uploads/' ~ item.image_filename) }}" alt="{{ item.name }}">
+                    <img class="dish-thumb" src="{{ url_for('serve_upload', filename=item.image_filename) }}" alt="{{ item.name }}">
                   {% else %}
                     <div class="dish-thumb-empty">
                       <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/></svg>

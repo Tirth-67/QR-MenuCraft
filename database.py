@@ -51,6 +51,8 @@ def get_db() -> sqlite3.Connection:
     if "db" not in g:
         db_path = current_app.config["DATABASE"]
         os.makedirs(os.path.dirname(db_path), exist_ok=True)
+        if not os.path.isfile(db_path):
+            init_db(db_path)
         g.db = connect_db(db_path)
     return g.db
 
