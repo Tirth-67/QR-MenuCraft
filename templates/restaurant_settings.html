@@ -1,0 +1,115 @@
+{% extends "dashboard_base.html" %}
+
+{% block title %}My Restaurant — {{ restaurant.name }} | MenuCraft{% endblock %}
+{% block page_title %}My Restaurant Profile{% endblock %}
+
+{% block dashboard_content %}
+<div class="panel-card">
+  <div class="panel-header">
+    <div>
+      <h2 class="panel-title">Restaurant Details &amp; Public Menu Link</h2>
+      <p style="margin:4px 0 0; color:var(--text-muted); font-size:0.88rem;">
+        Public Digital Menu:
+        <a href="{{ menu_url }}" target="_blank" rel="noopener" style="color:var(--accent); font-weight:600;">{{ menu_url }}</a>
+      </p>
+    </div>
+    <a href="{{ url_for('qr_code_page') }}" class="btn btn-secondary btn-sm">View QR Code</a>
+  </div>
+
+  <form method="post" action="{{ url_for('restaurant_settings') }}" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <div class="form-row-2">
+      <div class="form-group">
+        <label class="form-label" for="name">Restaurant / Business Name</label>
+        <input class="form-control" type="text" id="name" name="name" value="{{ restaurant.name }}" required>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="slug">Public URL Slug</label>
+        <input class="form-control" type="text" id="slug" name="slug" value="{{ restaurant.slug }}" required>
+        <span class="form-hint">Changing the slug updates your /menu/&lt;slug&gt; link and regenerates your QR code.</span>
+      </div>
+    </div>
+
+    <div class="form-row-2">
+      <div class="form-group">
+        <label class="form-label" for="business_category">Business Category</label>
+        <select class="form-control" id="business_category" name="business_category">
+          {% for btype in business_types %}
+            <option value="{{ btype }}" {% if restaurant.business_category == btype %}selected{% endif %}>{{ btype }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="currency_symbol">Menu Currency</label>
+        <select class="form-control" id="currency_symbol" name="currency_symbol">
+          {% for symbol, label in currency_options %}
+            <option value="{{ symbol }}" {% if restaurant.currency_symbol == symbol %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="description">Restaurant Description</label>
+      <textarea class="form-control" id="description" name="description" placeholder="Tell guests about your cuisine, atmosphere, and specialties...">{{ restaurant.description }}</textarea>
+    </div>
+
+    <div class="form-row-2">
+      <div class="form-group">
+        <label class="form-label" for="contact_number">Contact Phone Number</label>
+        <input class="form-control" type="text" id="contact_number" name="contact_number" value="{{ restaurant.contact_number }}" placeholder="+91 98765 43210">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="whatsapp_number">WhatsApp Order Number (with country code)</label>
+        <input class="form-control" type="text" id="whatsapp_number" name="whatsapp_number" value="{{ restaurant.whatsapp_number }}" placeholder="+919876543210">
+        <span class="form-hint">Used to build official wa.me links when customers submit orders.</span>
+      </div>
+    </div>
+
+    <div class="form-row-2">
+      <div class="form-group">
+        <label class="form-label" for="opening_hours">Opening Hours</label>
+        <input class="form-control" type="text" id="opening_hours" name="opening_hours" value="{{ restaurant.opening_hours }}" placeholder="Mon–Sun: 9:00 AM – 11:00 PM">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="address">Restaurant Address</label>
+        <input class="form-control" type="text" id="address" name="address" value="{{ restaurant.address }}" placeholder="42 Park Avenue, Indiranagar, Bengaluru">
+      </div>
+    </div>
+
+    <div class="form-row-2" style="align-items: start;">
+      <div class="form-group">
+        <label class="form-label" for="logo">Restaurant Logo (JPG, PNG, WEBP · Max 5 MB)</label>
+        <input class="form-control" type="file" id="logo" name="logo" accept=".jpg,.jpeg,.png,.webp">
+        {% if restaurant.logo_filename %}
+          <div style="display:flex; align-items:center; gap:14px; margin-top:10px;">
+            <img src="{{ url_for('static', filename='uploads/' ~ restaurant.logo_filename) }}" alt="Restaurant logo" style="width:64px; height:64px; object-fit:cover; border-radius:12px; border:1px solid var(--border);">
+            <label class="checkbox-row">
+              <input type="checkbox" name="remove_logo">
+              <span>Remove current logo</span>
+            </label>
+          </div>
+        {% endif %}
+      </div>
+
+      <div class="form-group" style="padding-top: 26px;">
+        <label class="checkbox-row">
+          <input type="checkbox" name="is_open" {% if restaurant.is_open %}checked{% endif %}>
+          <span>Restaurant is Open &amp; Accepting Orders</span>
+        </label>
+        <span class="form-hint">Uncheck this to temporarily pause customer ordering on your digital menu.</span>
+      </div>
+    </div>
+
+    <div style="margin-top: 10px;">
+      <button type="submit" class="btn btn-primary btn-lg">Save Restaurant Profile</button>
+    </div>
+  </form>
+</div>
+{% endblock %}
+

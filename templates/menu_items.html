@@ -1,0 +1,312 @@
+{% extends "dashboard_base.html" %}
+
+{% block title %}Menu Management — {{ restaurant.name }} | MenuCraft{% endblock %}
+{% block page_title %}Menu Management{% endblock %}
+
+{% block dashboard_content %}
+<div class="panel-card">
+  <div class="panel-header" style="flex-wrap:wrap;">
+    <div>
+      <h2 class="panel-title">Menu Items ({{ items|length }})</h2>
+      <p style="margin:4px 0 0; font-size:0.86rem; color:var(--text-muted);">
+        Add dishes, manage prices, upload food photography, and toggle live availability.
+      </p>
+    </div>
+    <div style="display:flex; gap:10px; flex-wrap:wrap;">
+      <a href="{{ url_for('explore_foods') }}" class="btn btn-secondary">Browse World Dishes &amp; Photos</a>
+      {% if categories %}
+        <button type="button" class="btn btn-primary" data-open-modal="addItemModal">+ Add Menu Item</button>
+      {% else %}
+        <a href="{{ url_for('categories') }}" class="btn btn-primary">+ Create Category First</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- 1-Click Indian & World Cuisine Starter Packs -->
+  <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; padding:14px 16px; border-radius:14px; background-color:var(--bg-sand); margin-bottom:18px;">
+    <div style="font-size:0.88rem;">
+      <strong>Quick Menu Starter Packs (with real photos):</strong>
+      <span style="color:var(--text-secondary);">Auto-adds Veg &amp; Non-Veg dishes and categories in 1 click.</span>
+    </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <form method="post" action="{{ url_for('import_cuisine_pack') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="pack" value="indian">
+        <button type="submit" class="btn btn-primary btn-sm">+ Indian Veg &amp; Non-Veg Pack</button>
+      </form>
+      <form method="post" action="{{ url_for('import_cuisine_pack') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="pack" value="world_veg">
+        <button type="submit" class="btn btn-secondary btn-sm">+ Global Veg Pack</button>
+      </form>
+      <form method="post" action="{{ url_for('import_cuisine_pack') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="pack" value="world_all">
+        <button type="submit" class="btn btn-secondary btn-sm">+ World Chef Picks</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Search & Filters -->
+  <form method="get" action="{{ url_for('menu_items') }}" class="filter-bar">
+    <input class="form-control" type="search" name="q" value="{{ filters.q }}" placeholder="Search dish name or description...">
+
+    <select class="form-control" name="category_id">
+      <option value="">All Categories</option>
+      {% for cat in categories %}
+        <option value="{{ cat.id }}" {% if filters.category_id == (cat.id|string) %}selected{% endif %}>{{ cat.name }}</option>
+      {% endfor %}
+    </select>
+
+    <select class="form-control" name="dietary">
+      <option value="">All Dietary</option>
+      <option value="veg" {% if filters.dietary == 'veg' %}selected{% endif %}>Vegetarian</option>
+      <option value="non_veg" {% if filters.dietary == 'non_veg' %}selected{% endif %}>Non-Vegetarian</option>
+    </select>
+
+    <select class="form-control" name="availability">
+      <option value="">All Status</option>
+      <option value="available" {% if filters.availability == 'available' %}selected{% endif %}>Available</option>
+      <option value="unavailable" {% if filters.availability == 'unavailable' %}selected{% endif %}>Unavailable</option>
+    </select>
+
+    <button type="submit" class="btn btn-secondary btn-sm">Apply Filter</button>
+    {% if filters.q or filters.category_id or filters.dietary or filters.availability %}
+      <a href="{{ url_for('menu_items') }}" class="btn btn-ghost btn-sm">Reset</a>
+    {% endif %}
+  </form>
+
+  {% if items %}
+    <div class="items-admin-grid">
+      {% for item in items %}
+        <article class="item-admin-card">
+          <div class="item-admin-thumb">
+            {% if item.image_filename %}
+              <img src="{{ url_for('static', filename='uploads/' ~ item.image_filename) }}" alt="{{ item.name }}">
+            {% else %}
+              <div class="item-thumb-placeholder">
+                <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+              </div>
+            {% endif %}
+          </div>
+
+          <div class="item-admin-body">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+              <div style="display:flex; align-items:center; gap:8px;">
+                <span class="diet-dot diet-{{ item.dietary_type }}" title="{{ 'Vegetarian' if item.dietary_type == 'veg' else 'Non-Vegetarian' }}"></span>
+                <span style="font-size:0.78rem; color:var(--text-muted); font-weight:600;">{{ item.category_name }}</span>
+              </div>
+              {% if item.is_featured %}
+                <span class="badge badge-featured">Featured</span>
+              {% endif %}
+            </div>
+
+            <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:10px;">
+              <h3 style="margin:0; font-size:1.02rem;">{{ item.name }}</h3>
+              <span style="font-weight:700; color:var(--accent); white-space:nowrap;">{{ restaurant.currency_symbol }}{{ '%.2f'|format(item.price) }}</span>
+            </div>
+
+            <p style="margin:0; font-size:0.86rem; color:var(--text-secondary);">
+              {{ item.description or 'No description added.' }}
+            </p>
+
+            <div class="item-admin-actions">
+              <form method="post" action="{{ url_for('toggle_menu_item_availability', item_id=item.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-sm {% if item.is_available %}btn-secondary{% else %}btn-danger{% endif %}">
+                  {{ 'Available' if item.is_available else 'Unavailable' }}
+                </button>
+              </form>
+
+              <form method="post" action="{{ url_for('toggle_menu_item_featured', item_id=item.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-sm btn-ghost">
+                  {{ 'Unfeature' if item.is_featured else 'Feature' }}
+                </button>
+              </form>
+
+              <button
+                type="button"
+                class="btn btn-secondary btn-sm edit-item-btn"
+                data-id="{{ item.id }}"
+                data-name="{{ item.name }}"
+                data-description="{{ item.description }}"
+                data-price="{{ '%.2f'|format(item.price) }}"
+                data-category-id="{{ item.category_id }}"
+                data-dietary="{{ item.dietary_type }}"
+                data-available="{{ item.is_available }}"
+                data-featured="{{ item.is_featured }}"
+                data-has-image="{{ 1 if item.image_filename else 0 }}"
+              >Edit</button>
+
+              <form method="post" action="{{ url_for('delete_menu_item', item_id=item.id) }}" onsubmit="return confirm('Delete \'{{ item.name|e }}\' permanently?');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+              </form>
+            </div>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div style="text-align:center; padding:42px 16px; color:var(--text-muted);">
+      <p style="margin:0 0 14px;">No menu items match your current view.</p>
+      {% if categories %}
+        <button type="button" class="btn btn-primary" data-open-modal="addItemModal">+ Add Your First Dish</button>
+      {% else %}
+        <a href="{{ url_for('categories') }}" class="btn btn-primary">Create a Category First</a>
+      {% endif %}
+    </div>
+  {% endif %}
+</div>
+
+<!-- Add Item Modal -->
+<div class="modal-backdrop" id="addItemModal" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-head">
+      <h2>Add Menu Item</h2>
+      <button type="button" class="btn btn-ghost btn-sm close-modal-btn" data-close="addItemModal">&times;</button>
+    </div>
+
+    <form method="post" action="{{ url_for('create_menu_item') }}" enctype="multipart/form-data">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <div class="form-row-2">
+        <div class="form-group">
+          <label class="form-label" for="add_name">Item Name</label>
+          <input class="form-control" type="text" id="add_name" name="name" placeholder="e.g. Margherita Pizza" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="add_price">Price ({{ restaurant.currency_symbol }})</label>
+          <input class="form-control" type="number" step="0.01" min="0.01" id="add_price" name="price" placeholder="299.00" required>
+        </div>
+      </div>
+
+      <div class="form-row-2">
+        <div class="form-group">
+          <label class="form-label" for="add_category">Category</label>
+          <select class="form-control" id="add_category" name="category_id" required>
+            {% for cat in categories %}
+              <option value="{{ cat.id }}">{{ cat.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="add_dietary">Dietary Label</label>
+          <select class="form-control" id="add_dietary" name="dietary_type">
+            <option value="veg">Vegetarian</option>
+            <option value="non_veg">Non-Vegetarian</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="add_desc">Description</label>
+        <textarea class="form-control" id="add_desc" name="description" placeholder="Ingredients, portion size, or tasting notes..."></textarea>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="add_image">Food Image (JPG, JPEG, PNG, WEBP · Max 5 MB)</label>
+        <input class="form-control" type="file" id="add_image" name="image" accept=".jpg,.jpeg,.png,.webp">
+      </div>
+
+      <div class="form-row-2" style="margin-bottom:18px;">
+        <label class="checkbox-row">
+          <input type="checkbox" name="is_available" checked>
+          <span>Available for ordering</span>
+        </label>
+        <label class="checkbox-row">
+          <input type="checkbox" name="is_featured">
+          <span>Mark as Featured Item</span>
+        </label>
+      </div>
+
+      <div style="display:flex; gap:10px; justify-content:flex-end;">
+        <button type="button" class="btn btn-secondary close-modal-btn" data-close="addItemModal">Cancel</button>
+        <button type="submit" class="btn btn-primary">Add Dish</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Edit Item Modal -->
+<div class="modal-backdrop" id="editItemModal" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-head">
+      <h2>Edit Menu Item</h2>
+      <button type="button" class="btn btn-ghost btn-sm close-modal-btn" data-close="editItemModal">&times;</button>
+    </div>
+
+    <form method="post" id="editItemForm" enctype="multipart/form-data">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <div class="form-row-2">
+        <div class="form-group">
+          <label class="form-label" for="edit_name">Item Name</label>
+          <input class="form-control" type="text" id="edit_name" name="name" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="edit_price">Price ({{ restaurant.currency_symbol }})</label>
+          <input class="form-control" type="number" step="0.01" min="0.01" id="edit_price" name="price" required>
+        </div>
+      </div>
+
+      <div class="form-row-2">
+        <div class="form-group">
+          <label class="form-label" for="edit_category">Category</label>
+          <select class="form-control" id="edit_category" name="category_id" required>
+            {% for cat in categories %}
+              <option value="{{ cat.id }}">{{ cat.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="edit_dietary">Dietary Label</label>
+          <select class="form-control" id="edit_dietary" name="dietary_type">
+            <option value="veg">Vegetarian</option>
+            <option value="non_veg">Non-Vegetarian</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="edit_desc">Description</label>
+        <textarea class="form-control" id="edit_desc" name="description"></textarea>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="edit_image">Replace Food Image (optional)</label>
+        <input class="form-control" type="file" id="edit_image" name="image" accept=".jpg,.jpeg,.png,.webp">
+      </div>
+
+      <div class="form-group" id="editRemoveImageWrap" style="display:none;">
+        <label class="checkbox-row">
+          <input type="checkbox" id="edit_remove_image" name="remove_image">
+          <span>Remove existing food image</span>
+        </label>
+      </div>
+
+      <div class="form-row-2" style="margin-bottom:18px;">
+        <label class="checkbox-row">
+          <input type="checkbox" id="edit_available" name="is_available">
+          <span>Available for ordering</span>
+        </label>
+        <label class="checkbox-row">
+          <input type="checkbox" id="edit_featured" name="is_featured">
+          <span>Mark as Featured Item</span>
+        </label>
+      </div>
+
+      <div style="display:flex; gap:10px; justify-content:flex-end;">
+        <button type="button" class="btn btn-secondary close-modal-btn" data-close="editItemModal">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+

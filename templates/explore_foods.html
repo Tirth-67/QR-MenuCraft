@@ -1,0 +1,189 @@
+{% extends "base.html" %}
+
+{% block title %}World Cuisines &amp; Food Recommendations — MenuCraft{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+{% endblock %}
+
+{% block body %}
+<header class="site-header" id="siteHeader">
+  <div class="container nav-inner">
+    <a href="{{ url_for('landing') }}" class="brand-logo">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+          <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+          <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+          <path d="M14 14h3v3h-3zM19 14h2v2M14 19h2v2M19 19h2v2"/>
+        </svg>
+      </span>
+      <span>MenuCraft</span>
+    </a>
+
+    <button class="nav-toggle" id="navToggle" type="button" aria-label="Toggle navigation">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
+
+    <ul class="nav-links">
+      <li><a href="{{ url_for('landing') }}">Home</a></li>
+      <li><a href="{{ url_for('explore_foods') }}" style="color:var(--accent); font-weight:700;">World Cuisines</a></li>
+      <li><a href="{{ url_for('landing') }}#how-it-works">How It Works</a></li>
+      <li><a href="{{ url_for('landing') }}#features">Features</a></li>
+    </ul>
+
+    <div class="nav-actions">
+      {% include "partials/theme_toggle.html" %}
+      {% if current_user.is_authenticated %}
+        <a href="{{ url_for('menu_items') }}" class="btn btn-secondary btn-sm">My Menu</a>
+        <a href="{{ url_for('dashboard') }}" class="btn btn-primary btn-sm">Dashboard</a>
+      {% else %}
+        <a href="{{ url_for('auth.login') }}" class="btn btn-ghost btn-sm">Login</a>
+        <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-sm">Get Started</a>
+      {% endif %}
+    </div>
+  </div>
+</header>
+
+<main class="container" style="padding-top: 38px; padding-bottom: 84px;">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="flash-stack">
+        {% for category, message in messages %}
+          <div class="flash-banner flash-{{ category }}">
+            <span>{{ message }}</span>
+            <button type="button" class="flash-close" aria-label="Dismiss">&times;</button>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  <div class="section-header" style="margin-bottom: 30px;">
+    <span class="section-kicker">Chef Basil's Global Menu Gallery</span>
+    <h1 class="section-title">Indian &amp; World Cuisines — Veg &amp; Non-Veg Recommendations</h1>
+    <p class="section-subtitle">
+      Browse real food photography across {{ cuisines|length }} world cuisines. Restaurant owners can add any recommended dish directly to their digital menu in one click.
+    </p>
+  </div>
+
+  <!-- Filter & Search Bar -->
+  <section class="panel-card" style="margin-bottom: 26px;">
+    <form method="get" action="{{ url_for('explore_foods') }}" class="filter-bar" style="margin-bottom: 0;">
+      <input class="form-control" type="search" name="q" value="{{ filters.q }}" placeholder="Search dish or cuisine (e.g. Biryani, Pizza, Tacos, Ramen)..." style="flex:1; min-width: 220px;">
+
+      <select class="form-control" name="cuisine">
+        <option value="All">All Cuisines ({{ cuisines|length }})</option>
+        {% for c in cuisines %}
+          <option value="{{ c }}" {% if filters.cuisine|lower == c|lower %}selected{% endif %}>{{ c }}</option>
+        {% endfor %}
+      </select>
+
+      <select class="form-control" name="dietary">
+        <option value="">Veg &amp; Non-Veg</option>
+        <option value="veg" {% if filters.dietary == 'veg' %}selected{% endif %}>Vegetarian Only</option>
+        <option value="non_veg" {% if filters.dietary == 'non_veg' %}selected{% endif %}>Non-Vegetarian Only</option>
+      </select>
+
+      <label class="checkbox-row" style="padding: 0 6px;">
+        <input type="checkbox" name="recommended" value="1" {% if filters.recommended %}checked{% endif %}>
+        <span>Chef Basil Picks</span>
+      </label>
+
+      <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+      <a href="{{ url_for('explore_foods') }}" class="btn btn-ghost btn-sm">Reset</a>
+    </form>
+
+    <!-- Quick Cuisine Pills -->
+    <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border);">
+      <a href="{{ url_for('explore_foods', dietary=filters.dietary) }}" class="btn btn-sm {% if not filters.cuisine or filters.cuisine == 'All' %}btn-primary{% else %}btn-secondary{% endif %}">All</a>
+      {% for c in cuisines %}
+        <a href="{{ url_for('explore_foods', cuisine=c, dietary=filters.dietary) }}" class="btn btn-sm {% if filters.cuisine|lower == c|lower %}btn-primary{% else %}btn-secondary{% endif %}">{{ c }}</a>
+      {% endfor %}
+    </div>
+  </section>
+
+  {% if current_user.is_authenticated and restaurant %}
+    <section class="panel-card" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px; background-color:var(--bg-sand);">
+      <div>
+        <strong>Quick Starter Packs for {{ restaurant.name }}</strong>
+        <div style="font-size:0.86rem; color:var(--text-secondary);">Import ready-made dishes with photos straight into your menu in 1 click.</div>
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <form method="post" action="{{ url_for('import_cuisine_pack') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="pack" value="indian">
+          <button type="submit" class="btn btn-primary btn-sm">+ Import Indian Veg &amp; Non-Veg Pack</button>
+        </form>
+        <form method="post" action="{{ url_for('import_cuisine_pack') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="pack" value="world_veg">
+          <button type="submit" class="btn btn-secondary btn-sm">+ Import Global Veg Picks</button>
+        </form>
+        <form method="post" action="{{ url_for('import_cuisine_pack') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <input type="hidden" name="pack" value="world_all">
+          <button type="submit" class="btn btn-secondary btn-sm">+ Import World Chef Picks</button>
+        </form>
+      </div>
+    </section>
+  {% endif %}
+
+  {% if dishes %}
+    <div class="items-admin-grid">
+      {% for dish in dishes %}
+        <article class="item-admin-card">
+          <div class="item-admin-thumb" style="height: 200px;">
+            <img src="{{ url_for('static', filename='images/foods/' ~ dish.image) }}" alt="{{ dish.name }}" loading="lazy">
+          </div>
+
+          <div class="item-admin-body">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+              <div style="display:flex; align-items:center; gap:8px;">
+                <span class="diet-dot diet-{{ dish.dietary_type }}" title="{{ 'Vegetarian' if dish.dietary_type == 'veg' else 'Non-Vegetarian' }}"></span>
+                <span style="font-size:0.78rem; font-weight:700; color:var(--text-secondary);">
+                  {{ dish.cuisine }} &middot; {{ 'Veg' if dish.dietary_type == 'veg' else 'Non-Veg' }}
+                </span>
+              </div>
+              {% if dish.is_recommended %}
+                <span class="badge badge-featured">Chef Basil Pick</span>
+              {% endif %}
+            </div>
+
+            <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:10px;">
+              <h2 style="margin:0; font-size:1.05rem;">{{ dish.name }}</h2>
+              <span style="font-weight:700; color:var(--accent); white-space:nowrap;">
+                {{ restaurant.currency_symbol if restaurant else '₹' }}{{ '%.2f'|format(dish.price) }}
+              </span>
+            </div>
+
+            <p style="margin:0; font-size:0.86rem; color:var(--text-secondary);">
+              {{ dish.description }}
+            </p>
+
+            <div class="item-admin-actions">
+              {% if current_user.is_authenticated %}
+                <form method="post" action="{{ url_for('import_recommended_dish') }}" style="width:100%;">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <input type="hidden" name="dish_id" value="{{ dish.id }}">
+                  <button type="submit" class="btn btn-primary btn-sm btn-block">+ Add to My Menu</button>
+                </form>
+              {% else %}
+                <a href="{{ url_for('auth.register') }}" class="btn btn-secondary btn-sm btn-block">Create Menu &amp; Add This Dish</a>
+              {% endif %}
+            </div>
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="panel-card" style="text-align:center; padding: 48px 18px;">
+      <p style="color:var(--text-muted); margin:0 0 14px;">No dishes matched your filter.</p>
+      <a href="{{ url_for('explore_foods') }}" class="btn btn-primary btn-sm">Show All World Dishes</a>
+    </div>
+  {% endif %}
+</main>
+
+{% include "partials/chef_basil.html" %}
+{% endblock %}
+

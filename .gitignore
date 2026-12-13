@@ -1,0 +1,27 @@
+# Python & Virtual Environment
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Flask Instance & Database
+instance/
+*.db
+*.sqlite3
+
+# Environment variables
+.env
+
+# Generated / Uploaded User Media
+static/uploads/*
+!static/uploads/.gitkeep
+static/generated_qr/*
+!static/generated_qr/.gitkeep
+
+# IDE & OS
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+

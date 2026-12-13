@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block title %}{{ code }} — {{ title }} | MenuCraft{% endblock %}
+
+{% block body %}
+<main class="error-shell">
+  <div class="error-card">
+    <div class="error-code">{{ code }}</div>
+    <h1 style="font-family: var(--font-serif); margin: 0 0 10px;">{{ title }}</h1>
+    <p style="color: var(--text-secondary); margin: 0 0 26px;">{{ message }}</p>
+    <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+      <a href="{{ url_for('landing') }}" class="btn btn-primary">Back to Home</a>
+      {% if current_user.is_authenticated %}
+        <a href="{{ url_for('dashboard') }}" class="btn btn-secondary">Owner Dashboard</a>
+      {% endif %}
+    </div>
+  </div>
+</main>
+{% endblock %}
+

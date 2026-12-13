@@ -1,0 +1,225 @@
+{% extends "dashboard_base.html" %}
+
+{% block title %}Overview — {{ restaurant.name }} | MenuCraft{% endblock %}
+{% block page_title %}Overview{% endblock %}
+
+{% block dashboard_content %}
+<!-- Simple Guide Banner with Chef Basil -->
+<section class="panel-card welcome-guide-card">
+  <div>
+    <div style="font-size:0.78rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--accent); margin-bottom:4px;">
+      Welcome, {{ current_user.owner_name }}
+    </div>
+    <h2 style="font-family:var(--font-serif); font-size:1.3rem; margin:0 0 4px;">
+      How to run {{ restaurant.name }} on MenuCraft
+    </h2>
+    <p style="margin:0; font-size:0.9rem; color:var(--text-secondary);">
+      1. Add WhatsApp &amp; info in <strong>My Restaurant</strong> &rarr; 2. Add <strong>Categories</strong> &rarr; 3. Add <strong>Menu Items</strong> &rarr; 4. Print your <strong>QR Code</strong>.
+    </p>
+  </div>
+  <div style="display:flex; gap:10px; flex-wrap:wrap;">
+    <button type="button" class="btn btn-primary btn-sm" data-basil-query="What should I do next?">Ask Chef Basil What's Next</button>
+    <button type="button" class="btn btn-secondary btn-sm" data-basil-step="1">5-Step Tour</button>
+  </div>
+</section>
+
+<!-- Dynamic KPI Cards -->
+<section class="kpi-grid" aria-label="Restaurant metrics">
+  <div class="kpi-card">
+    <div>
+      <div class="kpi-label">Total Menu Items</div>
+      <div class="kpi-value">{{ stats.total_items }}</div>
+    </div>
+    <div class="kpi-icon">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+    </div>
+  </div>
+
+  <div class="kpi-card">
+    <div>
+      <div class="kpi-label">Active Menu Items</div>
+      <div class="kpi-value">{{ stats.active_items }}</div>
+    </div>
+    <div class="kpi-icon">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg>
+    </div>
+  </div>
+
+  <div class="kpi-card">
+    <div>
+      <div class="kpi-label">Total Categories</div>
+      <div class="kpi-value">{{ stats.total_categories }}</div>
+    </div>
+    <div class="kpi-icon">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+    </div>
+  </div>
+
+  <div class="kpi-card">
+    <div>
+      <div class="kpi-label">Total Orders</div>
+      <div class="kpi-value">{{ stats.total_orders }}</div>
+    </div>
+    <div class="kpi-icon">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/></svg>
+    </div>
+  </div>
+
+  <div class="kpi-card">
+    <div>
+      <div class="kpi-label">Pending Orders</div>
+      <div class="kpi-value">{{ stats.pending_orders }}</div>
+    </div>
+    <div class="kpi-icon">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+    </div>
+  </div>
+
+  <div class="kpi-card">
+    <div>
+      <div class="kpi-label">Completed Orders</div>
+      <div class="kpi-value">{{ stats.completed_orders }}</div>
+    </div>
+    <div class="kpi-icon">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+    </div>
+  </div>
+</section>
+
+<div class="dash-grid-2">
+  <!-- Recent Orders -->
+  <section class="panel-card">
+    <div class="panel-header">
+      <h2 class="panel-title">Recent Orders</h2>
+      <a href="{{ url_for('orders') }}" class="btn btn-secondary btn-sm">View All Orders</a>
+    </div>
+
+    {% if stats.recent_orders %}
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Order #</th>
+              <th>Customer</th>
+              <th>Type</th>
+              <th>Total</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for order in stats.recent_orders %}
+              <tr>
+                <td>
+                  <a href="{{ url_for('order_details', order_id=order.id) }}" style="font-weight:700; color:var(--accent);">
+                    {{ order.order_ref }}
+                  </a>
+                </td>
+                <td>{{ order.customer_name }}</td>
+                <td>{{ order.order_type }}</td>
+                <td style="font-weight:700;">{{ restaurant.currency_symbol }}{{ '%.2f'|format(order.total_amount) }}</td>
+                <td>
+                  <span class="badge badge-{{ order.status|lower }}">{{ order.status }}</span>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p style="color: var(--text-muted); margin: 0;">
+        No orders received yet. Share your QR code or public menu link so customers can place orders.
+      </p>
+    {% endif %}
+  </section>
+
+  <!-- Quick Actions & Restaurant Status -->
+  <div style="display:flex; flex-direction:column; gap:22px;">
+    <section class="panel-card" style="margin-bottom:0;">
+      <div class="panel-header">
+        <h2 class="panel-title">Quick Actions</h2>
+      </div>
+      <div class="quick-actions-grid">
+        <a href="{{ url_for('menu_items') }}" class="btn btn-primary btn-sm">+ Manage Menu</a>
+        <a href="{{ url_for('categories') }}" class="btn btn-secondary btn-sm">+ Add Category</a>
+        <a href="{{ url_for('qr_code_page') }}" class="btn btn-secondary btn-sm">Download QR</a>
+        <a href="{{ url_for('restaurant_settings') }}" class="btn btn-secondary btn-sm">Edit Profile</a>
+      </div>
+    </section>
+
+    <section class="panel-card" style="margin-bottom:0;">
+      <div class="panel-header">
+        <h2 class="panel-title">Restaurant Profile Status</h2>
+        <span style="font-size:0.84rem; font-weight:700; color:var(--accent);">{{ completed_steps }}/4 Ready</span>
+      </div>
+
+      <p style="font-size:0.86rem; color:var(--text-secondary); margin:0 0 12px;">
+        Public URL: <a href="{{ menu_url }}" target="_blank" rel="noopener" style="color:var(--accent); font-weight:600;">{{ menu_url }}</a>
+      </p>
+
+      <div class="checklist-items">
+        {% for step in checklist %}
+          <a href="{{ step.url }}" class="checklist-link">
+            <span class="{% if step.done %}checklist-done{% endif %}">{{ step.label }}</span>
+            {% if step.done %}
+              <span class="badge badge-open">Done</span>
+            {% else %}
+              <span class="badge badge-pending">Setup</span>
+            {% endif %}
+          </a>
+        {% endfor %}
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- Popular Menu Items -->
+<section class="panel-card">
+  <div class="panel-header">
+    <h2 class="panel-title">Popular Menu Items</h2>
+    <a href="{{ url_for('menu_items') }}" class="btn btn-secondary btn-sm">Go to Menu</a>
+  </div>
+
+  {% if stats.popular_items %}
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Dish</th>
+            <th>Dietary</th>
+            <th>Price</th>
+            <th>Orders Qty</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in stats.popular_items %}
+            <tr>
+              <td style="font-weight:600;">
+                {{ item.name }}
+                {% if item.is_featured %}
+                  <span class="badge badge-featured" style="margin-left:6px;">Featured</span>
+                {% endif %}
+              </td>
+              <td>
+                <span class="diet-dot diet-{{ item.dietary_type }}" title="{{ 'Vegetarian' if item.dietary_type == 'veg' else 'Non-Vegetarian' }}"></span>
+              </td>
+              <td>{{ restaurant.currency_symbol }}{{ '%.2f'|format(item.price) }}</td>
+              <td>{{ item.ordered_qty }}</td>
+              <td>
+                {% if item.is_available %}
+                  <span class="badge badge-open">Available</span>
+                {% else %}
+                  <span class="badge badge-closed">Unavailable</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p style="color: var(--text-muted); margin: 0;">Add categories and menu items to see popular dishes here.</p>
+  {% endif %}
+</section>
+{% endblock %}
+

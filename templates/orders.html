@@ -1,0 +1,110 @@
+{% extends "dashboard_base.html" %}
+
+{% block title %}Orders — {{ restaurant.name }} | MenuCraft{% endblock %}
+{% block page_title %}Customer Orders{% endblock %}
+
+{% block dashboard_content %}
+<div class="panel-card">
+  <div class="panel-header" style="flex-wrap:wrap;">
+    <div>
+      <h2 class="panel-title">Order Queue ({{ orders|length }})</h2>
+      <p style="margin:4px 0 0; font-size:0.86rem; color:var(--text-muted);">
+        Track incoming dine-in and takeaway order requests and update fulfillment status.
+      </p>
+    </div>
+  </div>
+
+  <!-- Filter Bar -->
+  <form method="get" action="{{ url_for('orders') }}" class="filter-bar">
+    <input class="form-control" type="search" name="q" value="{{ filters.q }}" placeholder="Order #, customer name or phone...">
+
+    <select class="form-control" name="status">
+      <option value="">All Statuses</option>
+      {% for st in order_statuses %}
+        <option value="{{ st }}" {% if filters.status == st %}selected{% endif %}>{{ st }}</option>
+      {% endfor %}
+    </select>
+
+    <select class="form-control" name="order_type">
+      <option value="">All Order Types</option>
+      {% for ot in order_types %}
+        <option value="{{ ot }}" {% if filters.order_type == ot %}selected{% endif %}>{{ ot }}</option>
+      {% endfor %}
+    </select>
+
+    <input class="form-control" type="date" name="date" value="{{ filters.date }}" aria-label="Filter by date">
+
+    <button type="submit" class="btn btn-secondary btn-sm">Filter</button>
+    {% if filters.status or filters.order_type or filters.date or filters.q %}
+      <a href="{{ url_for('orders') }}" class="btn btn-ghost btn-sm">Reset</a>
+    {% endif %}
+  </form>
+
+  {% if orders %}
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Order #</th>
+            <th>Customer</th>
+            <th>Mobile</th>
+            <th>Items</th>
+            <th>Total</th>
+            <th>Type</th>
+            <th>Date</th>
+            <th>Status</th>
+            <th>Details</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for order in orders %}
+            {% set order_items = items_by_order.get(order.id, []) %}
+            <tr>
+              <td>
+                <a href="{{ url_for('order_details', order_id=order.id) }}" style="font-weight:700; color:var(--accent);">
+                  {{ order.order_ref }}
+                </a>
+              </td>
+              <td style="font-weight:600;">{{ order.customer_name }}</td>
+              <td>{{ order.customer_phone }}</td>
+              <td>
+                {% for oi in order_items[:2] %}
+                  <div style="font-size:0.84rem;">{{ oi.quantity }}x {{ oi.item_name }}</div>
+                {% endfor %}
+                {% if order_items|length > 2 %}
+                  <div style="font-size:0.78rem; color:var(--text-muted);">+{{ order_items|length - 2 }} more</div>
+                {% endif %}
+              </td>
+              <td style="font-weight:700;">{{ restaurant.currency_symbol }}{{ '%.2f'|format(order.total_amount) }}</td>
+              <td>
+                <div>{{ order.order_type }}</div>
+                {% if order.table_number %}
+                  <div style="font-size:0.78rem; color:var(--text-muted);">Table {{ order.table_number }}</div>
+                {% endif %}
+              </td>
+              <td style="font-size:0.82rem; color:var(--text-muted); white-space:nowrap;">{{ order.created_at }}</td>
+              <td>
+                <form method="post" action="{{ url_for('update_order_status', order_id=order.id) }}" style="display:flex; gap:6px; align-items:center;">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <select class="form-control" name="status" style="padding:6px 10px; font-size:0.82rem; min-width:120px;">
+                    {% for st in order_statuses %}
+                      <option value="{{ st }}" {% if order.status == st %}selected{% endif %}>{{ st }}</option>
+                    {% endfor %}
+                  </select>
+                  <button type="submit" class="btn btn-secondary btn-sm">Update</button>
+                </form>
+              </td>
+              <td>
+                <a href="{{ url_for('order_details', order_id=order.id) }}" class="btn btn-ghost btn-sm">View</a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p style="color:var(--text-muted); margin:0;">No orders match your filters yet.</p>
+  {% endif %}
+</div>
+{% endblock %}
+

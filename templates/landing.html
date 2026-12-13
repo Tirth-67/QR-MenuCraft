@@ -1,0 +1,454 @@
+{% extends "base.html" %}
+
+{% block title %}MenuCraft — Your Menu. One Scan. Endless Possibilities.{% endblock %}
+
+{% block body %}
+<header class="site-header" id="siteHeader">
+  <div class="container nav-inner">
+    <a href="{{ url_for('landing') }}" class="brand-logo">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+          <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+          <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+          <path d="M14 14h3v3h-3zM19 14h2v2M14 19h2v2M19 19h2v2"/>
+        </svg>
+      </span>
+      <span>MenuCraft</span>
+    </a>
+
+    <button class="nav-toggle" id="navToggle" type="button" aria-label="Toggle navigation">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M4 6h16M4 12h16M4 18h16"/>
+      </svg>
+    </button>
+
+    <ul class="nav-links">
+      <li><a href="#top">Home</a></li>
+      <li><a href="{{ url_for('explore_foods') }}">World Cuisines</a></li>
+      <li><a href="#how-it-works">How It Works</a></li>
+      <li><a href="#features">Features</a></li>
+      <li><a href="#about">Why MenuCraft</a></li>
+      <li><a href="#faq">FAQ</a></li>
+    </ul>
+
+    <div class="nav-actions">
+      {% include "partials/theme_toggle.html" %}
+      {% if current_user.is_authenticated %}
+        <a href="{{ url_for('dashboard') }}" class="btn btn-primary btn-sm">Go to Dashboard</a>
+      {% else %}
+        <a href="{{ url_for('auth.login') }}" class="btn btn-ghost btn-sm">Login</a>
+        <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-sm">Get Started</a>
+      {% endif %}
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <!-- Hero Section -->
+  <section class="hero-section">
+    <div class="container hero-grid">
+      <div>
+        <span class="hero-eyebrow">Smart Digital Menu &amp; QR Ordering</span>
+        <h1 class="hero-title">Your Menu. One Scan. <span>Endless Possibilities.</span></h1>
+        <p class="hero-subtitle">
+          Create beautiful digital menus, connect with customers and simplify restaurant ordering with MenuCraft.
+          Guests scan a table QR code, pick their dishes, and send orders directly to your dashboard and WhatsApp—no app download needed.
+        </p>
+
+        <div class="hero-cta-row">
+          <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-lg">Create Your Free Menu</a>
+          <a href="#features" class="btn btn-secondary btn-lg">Explore Features</a>
+          <button type="button" class="btn btn-ghost btn-lg" data-basil-step="1">Ask Chef Basil (5-Step Tour)</button>
+        </div>
+
+        <div class="hero-trust-strip">
+          <span class="hero-trust-item">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6L9 17l-5-5"/></svg>
+            Setup in 2 minutes
+          </span>
+          <span class="hero-trust-item">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6L9 17l-5-5"/></svg>
+            Zero app download for guests
+          </span>
+          <span class="hero-trust-item">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6L9 17l-5-5"/></svg>
+            Direct WhatsApp + Dashboard orders
+          </span>
+        </div>
+      </div>
+
+      <div class="hero-visual" aria-label="MenuCraft mobile menu and QR code preview">
+        <div class="phone-mockup">
+          <div class="phone-notch"></div>
+          <div class="phone-screen">
+            <div class="phone-rest-header">
+              <div class="phone-rest-badge">CA</div>
+              <div>
+                <div class="phone-rest-name">Café Aroma Bistro</div>
+                <div class="phone-rest-meta">Open Now · Dine-in &amp; Takeaway</div>
+              </div>
+            </div>
+
+            <div class="phone-cats">
+              <span class="phone-cat active">Featured</span>
+              <span class="phone-cat">Coffee</span>
+              <span class="phone-cat">Pizza</span>
+            </div>
+
+            <div class="phone-dish-list">
+              <div class="phone-dish">
+                <img class="phone-dish-thumb" src="{{ url_for('static', filename='images/foods/indian_paneer_butter_masala.jpg') }}" alt="Paneer Butter Masala">
+                <div style="flex:1; min-width:0;">
+                  <div class="phone-dish-title">Paneer Butter Masala</div>
+                  <div class="phone-dish-price">₹320 · Veg</div>
+                </div>
+                <span class="phone-add-pill">+ Add</span>
+              </div>
+              <div class="phone-dish">
+                <img class="phone-dish-thumb" src="{{ url_for('static', filename='images/foods/indian_chicken_biryani.jpg') }}" alt="Chicken Biryani">
+                <div style="flex:1; min-width:0;">
+                  <div class="phone-dish-title">Chicken Dum Biryani</div>
+                  <div class="phone-dish-price">₹380 · Non-Veg</div>
+                </div>
+                <span class="phone-add-pill">&minus; 1 +</span>
+              </div>
+              <div class="phone-dish">
+                <img class="phone-dish-thumb" src="{{ url_for('static', filename='images/foods/italian_margherita_pizza.jpg') }}" alt="Margherita Pizza">
+                <div style="flex:1; min-width:0;">
+                  <div class="phone-dish-title">Margherita Pizza</div>
+                  <div class="phone-dish-price">₹340 · Veg</div>
+                </div>
+                <span class="phone-add-pill">+ Add</span>
+              </div>
+            </div>
+
+            <div class="phone-cart-bar">
+              <span>1 item · ₹190.00</span>
+              <span>View Cart &rarr;</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="qr-floating-card">
+          <svg width="118" height="118" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" style="margin:0 auto;">
+            <rect width="36" height="36" rx="2" fill="#FFFFFF"/>
+            <rect x="2" y="2" width="10" height="10" rx="1.5" stroke="#1E1714" stroke-width="2.2"/>
+            <rect x="5" y="5" width="4" height="4" fill="#1E1714"/>
+            <rect x="24" y="2" width="10" height="10" rx="1.5" stroke="#1E1714" stroke-width="2.2"/>
+            <rect x="27" y="5" width="4" height="4" fill="#1E1714"/>
+            <rect x="2" y="24" width="10" height="10" rx="1.5" stroke="#1E1714" stroke-width="2.2"/>
+            <rect x="5" y="27" width="4" height="4" fill="#1E1714"/>
+            <path d="M15 3h3v3h-3zM19 6h3v3h-3zM15 9h3v4h-3zM3 15h4v3H3zM9 15h4v3H9zM16 16h4v4h-4zM22 15h3v3h-3zM28 15h6v3h-6zM15 22h3v3h-3zM20 22h4v3h-4zM27 22h3v4h-3zM31 24h3v3h-3zM15 28h4v6h-4zM22 28h3v3h-3zM27 30h7v4h-7z" fill="#C9532B"/>
+          </svg>
+          <div class="qr-caption">Table 04 · Scan Menu</div>
+          <div class="qr-sub">Works on any phone camera</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Simple Pitch Helper Banner -->
+  <section style="padding: 0 0 64px;">
+    <div class="container">
+      <div class="pitch-banner">
+        <div class="pitch-banner-copy">
+          <h3>Pitching MenuCraft to a restaurant? Meet Chef Basil.</h3>
+          <p>
+            Our built-in AI guide explains the whole website in plain words, gives you a 30-second restaurant pitch script, and walks owners through every step.
+          </p>
+        </div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary" data-basil-query="Explain how to pitch this">30-Sec Pitch Script</button>
+          <button type="button" class="btn btn-secondary" data-basil-step="1">Walk Through All 5 Steps</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- How It Works: Simple 3-Step Flow -->
+  <section class="landing-section alt-bg" id="how-it-works">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-kicker">How It Works</span>
+        <h2 class="section-title">Explain it in 3 simple steps.</h2>
+        <p class="section-subtitle">No technical knowledge needed—if you can type dish names, you can launch MenuCraft.</p>
+      </div>
+
+      <div class="grid-3">
+        <div class="step-card">
+          <span class="step-num">1</span>
+          <h3>Add Your Menu Online</h3>
+          <p>Sign up, enter your WhatsApp number, create categories like Starters or Coffee, and add dishes with prices &amp; photos.</p>
+        </div>
+        <div class="step-card">
+          <span class="step-num">2</span>
+          <h3>Print Your Table QR Code</h3>
+          <p>Download your restaurant's ready-to-print QR card in one click and place it on tables, counters, or takeaway bags.</p>
+        </div>
+        <div class="step-card">
+          <span class="step-num">3</span>
+          <h3>Get Orders Instantly</h3>
+          <p>Customers scan, pick Dine-in or Takeaway, and send their order directly to your Dashboard and WhatsApp for confirmation.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- World Cuisines & Food Recommendations Showcase -->
+  <section class="landing-section" id="world-cuisines" style="padding-top: 40px;">
+    <div class="container">
+      <div class="section-header" style="margin-bottom: 32px;">
+        <span class="section-kicker">Indian &amp; Global Food Recommendations</span>
+        <h2 class="section-title">Works for Indian restaurants and every cuisine in the world.</h2>
+        <p class="section-subtitle">
+          Explore {{ total_world_dishes }} curated Veg &amp; Non-Veg dishes with real food photos across {{ cuisines_count }} cuisines—Indian, Italian, Mexican, Chinese, Japanese, Thai, Korean, Middle Eastern, French, Spanish, African, and more.
+        </p>
+      </div>
+
+      <div class="showcase-grid">
+        {% for dish in showcase_dishes %}
+          <article class="showcase-card">
+            <div class="showcase-thumb">
+              <img src="{{ url_for('static', filename='images/foods/' ~ dish.image) }}" alt="{{ dish.name }}" loading="lazy">
+              <span class="showcase-cuisine-pill">{{ dish.cuisine }}</span>
+            </div>
+            <div class="showcase-body">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                <span style="display:inline-flex; align-items:center; gap:6px; font-size:0.76rem; font-weight:700; color:{{ 'var(--veg-green)' if dish.dietary_type == 'veg' else 'var(--nonveg-red)' }};">
+                  <span style="width:9px; height:9px; border-radius:50%; background:currentColor; display:inline-block;"></span>
+                  {{ 'Veg' if dish.dietary_type == 'veg' else 'Non-Veg' }}
+                </span>
+                <span style="font-size:0.84rem; font-weight:700; color:var(--accent);">₹{{ '%.0f'|format(dish.price) }}</span>
+              </div>
+              <h3 class="showcase-title">{{ dish.name }}</h3>
+              <p class="showcase-desc">{{ dish.description }}</p>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:12px; justify-content:center; margin-top: 28px;">
+        <a href="{{ url_for('explore_foods') }}" class="btn btn-primary">Explore All {{ total_world_dishes }} World Dishes</a>
+        <a href="{{ url_for('explore_foods', cuisine='Indian') }}" class="btn btn-secondary">Indian Cuisine</a>
+        <a href="{{ url_for('explore_foods', dietary='veg') }}" class="btn btn-secondary">Veg Recommendations</a>
+        <a href="{{ url_for('explore_foods', dietary='non_veg') }}" class="btn btn-secondary">Non-Veg Recommendations</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Two Sides of MenuCraft + Key Features -->
+  <section class="landing-section" id="features">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-kicker">Two Experiences, One Platform</span>
+        <h2 class="section-title">Built for both restaurant owners and hungry guests.</h2>
+        <p class="section-subtitle">Every screen has one clear job—zero clutter.</p>
+      </div>
+
+      <div class="grid-2" style="margin-bottom: 36px;">
+        <div class="split-panel">
+          <span class="section-kicker">1. Owner Dashboard</span>
+          <h3>Full control in one clean screen</h3>
+          <p>Update your menu anytime without calling a designer or reprinting cards.</p>
+          <ul class="check-list">
+            <li>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6L9 17l-5-5"/></svg>
+              Add/edit categories, prices, food photos, and Veg / Non-Veg badges.
+            </li>
+            <li>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6L9 17l-5-5"/></svg>
+              Mark sold-out items unavailable or close orders during rush hour in 1 click.
+            </li>
+            <li>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6L9 17l-5-5"/></svg>
+              Track every order from Pending &rarr; Preparing &rarr; Ready &rarr; Completed.
+            </li>
+          </ul>
+        </div>
+
+        <div class="split-panel">
+          <span class="section-kicker">2. Customer Digital Menu</span>
+          <h3>Scan &amp; order in under 30 seconds</h3>
+          <p>No app install, no login wall—just a smooth mobile menu on the guest's phone.</p>
+          <ul class="check-list">
+            <li>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6L9 17l-5-5"/></svg>
+              Live dish search, category tabs, and one-tap Veg Only filter.
+            </li>
+            <li>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6L9 17l-5-5"/></svg>
+              Easy cart with + / &minus; buttons, table number (Dine-in), or Takeaway option.
+            </li>
+            <li>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6L9 17l-5-5"/></svg>
+              Automatic WhatsApp order summary with unique Order Reference ID.
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Why MenuCraft -->
+  <section class="landing-section alt-bg" id="about">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-kicker">Why Restaurants Love MenuCraft</span>
+        <h2 class="section-title">Save printing money. Keep 100% of your orders.</h2>
+        <p class="section-subtitle">Simple reasons why cafés, bakeries, hotels, and food trucks choose digital QR menus.</p>
+      </div>
+
+      <div class="grid-3">
+        <article class="feature-card">
+          <div class="icon-box">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          </div>
+          <h3>No More Reprinting</h3>
+          <p>Change a dish price or add weekend specials in seconds—your printed table QR code never needs to change.</p>
+        </article>
+
+        <article class="feature-card">
+          <div class="icon-box">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          </div>
+          <h3>Zero Commissions</h3>
+          <p>Orders go straight to your dashboard and your WhatsApp number—no middleman taking 20–30% per order.</p>
+        </article>
+
+        <article class="feature-card">
+          <div class="icon-box">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          </div>
+          <h3>Private Per-Business Space</h3>
+          <p>Every restaurant gets its own web link (/menu/your-name), QR code, and secure owner login.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="landing-section" id="faq">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-kicker">FAQ</span>
+        <h2 class="section-title">Common Questions From Restaurants</h2>
+      </div>
+
+      <div class="faq-list">
+        <div class="faq-item open">
+          <button type="button" class="faq-question">
+            <span>Do customers need to install an app or create an account?</span>
+            <svg class="faq-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+          <div class="faq-answer">
+            No. Customers scan your QR code with their phone camera and open your menu right in their browser.
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button type="button" class="faq-question">
+            <span>How does WhatsApp ordering work?</span>
+            <svg class="faq-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+          <div class="faq-answer">
+            When a guest submits an order, MenuCraft saves it in your dashboard with a reference ID and opens a pre-filled WhatsApp message to your registered number so you can confirm directly.
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button type="button" class="faq-question">
+            <span>Does MenuCraft take online payments?</span>
+            <svg class="faq-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+          <div class="faq-answer">
+            No. Orders are saved as requests and sent on WhatsApp for confirmation. Payment happens directly between the customer and restaurant.
+          </div>
+        </div>
+
+        <div class="faq-item">
+          <button type="button" class="faq-question">
+            <span>Who is Chef Basil?</span>
+            <svg class="faq-chevron" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+          <div class="faq-answer">
+            Chef Basil is MenuCraft's built-in AI guide (bottom-right corner) that explains every feature, gives you a 30-second pitch script, and guides restaurant owners step by step inside the dashboard.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA Banner -->
+  <section class="landing-section" style="padding-top: 20px;">
+    <div class="container">
+      <div class="cta-banner">
+        <h2>Ready to try MenuCraft in 2 minutes?</h2>
+        <p>Create a free restaurant account, add your dishes, and generate your QR menu right now.</p>
+        <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+          <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-lg">Create Your Free Menu</a>
+          <button type="button" class="btn btn-secondary btn-lg" data-basil-query="Explain how to pitch this">See 30-Sec Pitch</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <div class="brand-logo footer-brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+              <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+              <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+              <path d="M14 14h3v3h-3zM19 14h2v2M14 19h2v2M19 19h2v2"/>
+            </svg>
+          </span>
+          <span>MenuCraft</span>
+        </div>
+        <p class="footer-desc">
+          Smart Digital Menu &amp; Ordering Platform with Chef Basil AI Guide.
+        </p>
+      </div>
+
+      <div>
+        <h4 class="footer-heading">Platform</h4>
+        <ul class="footer-links">
+          <li><a href="#how-it-works">How It Works</a></li>
+          <li><a href="#features">Features</a></li>
+          <li><a href="#about">Why MenuCraft</a></li>
+          <li><a href="#faq">FAQ</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 class="footer-heading">Business</h4>
+        <ul class="footer-links">
+          <li><a href="{{ url_for('auth.register') }}">Create Account</a></li>
+          <li><a href="{{ url_for('auth.login') }}">Owner Login</a></li>
+          <li><a href="{{ url_for('dashboard') }}">Owner Dashboard</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 class="footer-heading">Great For</h4>
+        <ul class="footer-links">
+          <li>Restaurants &amp; Bistros</li>
+          <li>Cafés &amp; Bakeries</li>
+          <li>Hotels &amp; Food Trucks</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>&copy; 2026 MenuCraft. Smart Digital Menu &amp; Ordering Platform.</span>
+      <span>Built with Flask, SQLite &amp; Chef Basil AI Guide.</span>
+    </div>
+  </div>
+</footer>
+
+{% include "partials/chef_basil.html" %}
+{% endblock %}

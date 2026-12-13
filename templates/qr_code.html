@@ -1,0 +1,57 @@
+{% extends "dashboard_base.html" %}
+
+{% block title %}QR Code — {{ restaurant.name }} | MenuCraft{% endblock %}
+{% block page_title %}Restaurant QR Code{% endblock %}
+
+{% block dashboard_content %}
+<div class="qr-grid">
+  <!-- Printable QR Card -->
+  <div class="qr-preview-box">
+    <img src="{{ url_for('static', filename='generated_qr/' ~ qr_filename) }}" alt="QR Code for {{ restaurant.name }}">
+    <div style="margin-top:16px;" class="no-print">
+      <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap;">
+        <a href="{{ url_for('download_qr') }}" class="btn btn-primary btn-sm">Download PNG</a>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="window.print()">Print QR</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- QR Details & Configuration -->
+  <div class="no-print">
+    <div class="panel-card">
+      <div class="panel-header">
+        <h2 class="panel-title">Your Public Menu QR Code</h2>
+      </div>
+
+      <p style="margin:0 0 10px; color:var(--text-secondary);">
+        Customers who scan this QR code are taken directly to your restaurant's mobile-friendly digital menu:
+      </p>
+
+      <div class="url-copy-box">
+        <input class="form-control" type="text" id="publicMenuUrlInput" value="{{ menu_url }}" readonly>
+        <button type="button" class="btn btn-secondary" id="copyMenuUrlBtn">Copy Link</button>
+        <a href="{{ menu_url }}" target="_blank" rel="noopener" class="btn btn-primary">Preview</a>
+      </div>
+
+      <div style="display:flex; gap:12px; flex-wrap:wrap; margin-bottom:20px;">
+        <form method="post" action="{{ url_for('regenerate_qr') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-secondary">Regenerate QR Code</button>
+        </form>
+        <a href="{{ url_for('restaurant_settings') }}" class="btn btn-ghost">Change URL Slug</a>
+      </div>
+
+      <div class="notice-box">
+        <strong>Localhost vs Live Domain Notice:</strong><br>
+        {% if is_localhost %}
+          Your QR code currently encodes <code>{{ base_url }}</code>, which is ideal for local development and testing on this computer.
+          Because <code>127.0.0.1</code> only points to your local machine, customers on separate phones over the internet cannot reach it until you host the app and set the <code>BASE_URL</code> environment variable (for example <code>BASE_URL=https://menu.yourrestaurant.com</code>) and click <strong>Regenerate QR Code</strong>.
+        {% else %}
+          Your QR code encodes <code>{{ base_url }}</code>. If you ever change your domain or restaurant slug, click <strong>Regenerate QR Code</strong> so printed cards match the new URL.
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

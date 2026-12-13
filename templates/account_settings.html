@@ -1,0 +1,80 @@
+{% extends "dashboard_base.html" %}
+
+{% block title %}Settings — {{ restaurant.name }} | MenuCraft{% endblock %}
+{% block page_title %}Account Settings{% endblock %}
+
+{% block dashboard_content %}
+<div class="dash-grid-2" style="grid-template-columns: 1fr 1fr; align-items: start;">
+  <section class="panel-card">
+    <div class="panel-header">
+      <h2 class="panel-title">Owner Account Profile</h2>
+    </div>
+
+    <form method="post" action="{{ url_for('account_settings') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="action" value="profile">
+
+      <div class="form-group">
+        <label class="form-label" for="owner_name">Owner Name</label>
+        <input class="form-control" type="text" id="owner_name" name="owner_name" value="{{ current_user.owner_name }}" required>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="email">Login Email</label>
+        <input class="form-control" type="email" id="email" name="email" value="{{ current_user.email }}" required>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="business_type">Business Type</label>
+        <select class="form-control" id="business_type" name="business_type">
+          {% for btype in business_types %}
+            <option value="{{ btype }}" {% if current_user.business_type == btype %}selected{% endif %}>{{ btype }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <button type="submit" class="btn btn-primary">Update Account Info</button>
+    </form>
+  </section>
+
+  <section class="panel-card">
+    <div class="panel-header">
+      <h2 class="panel-title">Change Password</h2>
+    </div>
+
+    <form method="post" action="{{ url_for('account_settings') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="action" value="password">
+
+      <div class="form-group">
+        <label class="form-label" for="current_password">Current Password</label>
+        <input class="form-control" type="password" id="current_password" name="current_password" required>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="new_password">New Password (min. 8 characters)</label>
+        <input class="form-control" type="password" id="new_password" name="new_password" minlength="8" required>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="confirm_password">Confirm New Password</label>
+        <input class="form-control" type="password" id="confirm_password" name="confirm_password" minlength="8" required>
+      </div>
+
+      <button type="submit" class="btn btn-secondary">Update Password</button>
+    </form>
+  </section>
+</div>
+
+<section class="panel-card">
+  <div class="panel-header">
+    <h2 class="panel-title">Platform Environment</h2>
+  </div>
+  <p style="margin:0; color:var(--text-secondary); font-size:0.93rem;">
+    Active QR Base URL: <code>{{ base_url }}</code> &middot;
+    Need to change your restaurant name, logo, WhatsApp number, or slug?
+    <a href="{{ url_for('restaurant_settings') }}" style="color:var(--accent); font-weight:600;">Go to My Restaurant</a>.
+  </p>
+</section>
+{% endblock %}
+

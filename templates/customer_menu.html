@@ -1,0 +1,360 @@
+{% extends "base.html" %}
+
+{% block title %}{{ restaurant.name }} — Digital Menu | MenuCraft{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/menu.css') }}">
+{% endblock %}
+
+{% block body %}
+<div
+  class="menu-page"
+  id="customerMenuApp"
+  data-slug="{{ restaurant.slug }}"
+  data-currency="{{ restaurant.currency_symbol }}"
+  data-is-open="{{ restaurant.is_open }}"
+  data-order-endpoint="{{ url_for('submit_customer_order', slug=restaurant.slug) }}"
+>
+  <!-- Restaurant Hero Header -->
+  <header class="rest-hero">
+    <div class="menu-container">
+      <div class="rest-hero-card">
+        <div class="rest-logo-box">
+          {% if restaurant.logo_filename %}
+            <img src="{{ url_for('static', filename='uploads/' ~ restaurant.logo_filename) }}" alt="{{ restaurant.name }} logo">
+          {% else %}
+            <span>{{ restaurant.name[:2]|upper }}</span>
+          {% endif %}
+        </div>
+
+        <div style="flex:1; min-width:0;">
+          <div class="rest-title-row">
+            <h1 class="rest-name">{{ restaurant.name }}</h1>
+            {% if restaurant.is_open %}
+              <span class="badge badge-open">Open Now</span>
+            {% else %}
+              <span class="badge badge-closed">Currently Closed</span>
+            {% endif %}
+            <span class="badge" style="background-color:var(--bg-sand); color:var(--text-secondary);">
+              {{ restaurant.business_category }}
+            </span>
+            <span style="margin-left:auto;">
+              {% include "partials/theme_toggle.html" %}
+            </span>
+          </div>
+
+          {% if restaurant.description %}
+            <p class="rest-description">{{ restaurant.description }}</p>
+          {% endif %}
+
+          <div class="rest-meta-pills">
+            {% if restaurant.opening_hours %}
+              <span class="rest-meta-item">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                {{ restaurant.opening_hours }}
+              </span>
+            {% endif %}
+            {% if restaurant.address %}
+              <span class="rest-meta-item">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                {{ restaurant.address }}
+              </span>
+            {% endif %}
+            {% if restaurant.contact_number %}
+              <span class="rest-meta-item">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                {{ restaurant.contact_number }}
+              </span>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+
+      {% if not restaurant.is_open %}
+        <div class="closed-alert">
+          This restaurant is currently unavailable for new orders. You can still browse the menu below.
+        </div>
+      {% endif %}
+    </div>
+  </header>
+
+  <!-- Sticky Search & Category Filters -->
+  <div class="menu-controls-sticky">
+    <div class="menu-container">
+      <div class="search-filter-row">
+        <div class="search-input-wrap">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+          <input type="search" id="menuSearchInput" class="menu-search-input" placeholder="Search dishes, ingredients...">
+        </div>
+
+        <button type="button" id="vegOnlyBtn" class="diet-filter-btn" aria-pressed="false">
+          <span class="diet-dot diet-veg"></span>
+          <span>Veg Only</span>
+        </button>
+      </div>
+
+      <nav class="category-pills" aria-label="Menu categories">
+        <button type="button" class="category-pill active" data-category="all">All</button>
+        {% if featured_items %}
+          <button type="button" class="category-pill" data-category="featured">Featured</button>
+        {% endif %}
+        {% for cat in categories %}
+          <button type="button" class="category-pill" data-category="cat-{{ cat.id }}">{{ cat.name }}</button>
+        {% endfor %}
+      </nav>
+    </div>
+  </div>
+
+  <!-- Menu Content -->
+  <main class="menu-container">
+    {% if total_menu_items == 0 %}
+      <div style="text-align:center; padding:64px 16px; color:var(--text-muted);">
+        <h2 style="font-family:var(--font-serif); color:var(--text-primary); margin:0 0 8px;">Menu Coming Soon</h2>
+        <p style="margin:0;">{{ restaurant.name }} is currently setting up its digital menu.</p>
+      </div>
+    {% else %}
+
+      {% if featured_items %}
+        <section class="menu-section" data-section-id="featured">
+          <div class="menu-section-head">
+            <h2 class="menu-section-title">Chef's Featured</h2>
+            <p class="menu-section-desc">Popular recommendations from {{ restaurant.name }}</p>
+          </div>
+          <div class="dish-grid">
+            {% for item in featured_items %}
+              <article
+                class="dish-card"
+                data-item-id="{{ item.id }}"
+                data-item-name="{{ item.name }}"
+                data-item-price="{{ '%.2f'|format(item.price) }}"
+                data-item-desc="{{ item.description }}"
+                data-item-diet="{{ item.dietary_type }}"
+                data-item-available="{{ item.is_available }}"
+                data-item-image="{{ url_for('static', filename='uploads/' ~ item.image_filename) if item.image_filename else '' }}"
+              >
+                <div class="dish-info">
+                  <div class="dish-badges">
+                    <span class="diet-dot diet-{{ item.dietary_type }}" title="{{ 'Vegetarian' if item.dietary_type == 'veg' else 'Non-Vegetarian' }}"></span>
+                    <span class="badge badge-featured">Featured</span>
+                  </div>
+                  <h3 class="dish-name">{{ item.name }}</h3>
+                  <p class="dish-desc">{{ item.description or 'Freshly prepared to order.' }}</p>
+                  <div class="dish-price-row">
+                    <span class="dish-price">{{ restaurant.currency_symbol }}{{ '%.2f'|format(item.price) }}</span>
+                  </div>
+                </div>
+                <div class="dish-media-col">
+                  {% if item.image_filename %}
+                    <img class="dish-thumb" src="{{ url_for('static', filename='uploads/' ~ item.image_filename) }}" alt="{{ item.name }}">
+                  {% else %}
+                    <div class="dish-thumb-empty">
+                      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/></svg>
+                    </div>
+                  {% endif %}
+                  <div class="dish-action-slot">
+                    {% if restaurant.is_open and item.is_available %}
+                      <button type="button" class="add-btn" data-add-id="{{ item.id }}">+ Add</button>
+                    {% else %}
+                      <span class="badge badge-closed">Unavailable</span>
+                    {% endif %}
+                  </div>
+                </div>
+              </article>
+            {% endfor %}
+          </div>
+        </section>
+      {% endif %}
+
+      {% for cat in categories %}
+        <section class="menu-section" data-section-id="cat-{{ cat.id }}">
+          <div class="menu-section-head">
+            <h2 class="menu-section-title">{{ cat.name }}</h2>
+            {% if cat.description %}
+              <p class="menu-section-desc">{{ cat.description }}</p>
+            {% endif %}
+          </div>
+
+          <div class="dish-grid">
+            {% for item in items_by_category[cat.id] %}
+              <article
+                class="dish-card {% if not item.is_available %}unavailable{% endif %}"
+                data-item-id="{{ item.id }}"
+                data-item-name="{{ item.name }}"
+                data-item-price="{{ '%.2f'|format(item.price) }}"
+                data-item-desc="{{ item.description }}"
+                data-item-diet="{{ item.dietary_type }}"
+                data-item-available="{{ item.is_available }}"
+                data-item-image="{{ url_for('static', filename='uploads/' ~ item.image_filename) if item.image_filename else '' }}"
+              >
+                <div class="dish-info">
+                  <div class="dish-badges">
+                    <span class="diet-dot diet-{{ item.dietary_type }}" title="{{ 'Vegetarian' if item.dietary_type == 'veg' else 'Non-Vegetarian' }}"></span>
+                    {% if item.is_featured %}
+                      <span class="badge badge-featured">Featured</span>
+                    {% endif %}
+                    {% if not item.is_available %}
+                      <span class="badge badge-closed">Unavailable</span>
+                    {% endif %}
+                  </div>
+                  <h3 class="dish-name">{{ item.name }}</h3>
+                  <p class="dish-desc">{{ item.description or 'Freshly prepared to order.' }}</p>
+                  <div class="dish-price-row">
+                    <span class="dish-price">{{ restaurant.currency_symbol }}{{ '%.2f'|format(item.price) }}</span>
+                  </div>
+                </div>
+
+                <div class="dish-media-col">
+                  {% if item.image_filename %}
+                    <img class="dish-thumb" src="{{ url_for('static', filename='uploads/' ~ item.image_filename) }}" alt="{{ item.name }}">
+                  {% else %}
+                    <div class="dish-thumb-empty">
+                      <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/></svg>
+                    </div>
+                  {% endif %}
+
+                  <div class="dish-action-slot">
+                    {% if restaurant.is_open and item.is_available %}
+                      <button type="button" class="add-btn" data-add-id="{{ item.id }}">+ Add</button>
+                    {% elif not restaurant.is_open %}
+                      <span style="font-size:0.75rem; color:var(--text-muted);">Closed</span>
+                    {% else %}
+                      <span style="font-size:0.75rem; color:var(--text-muted);">Sold out</span>
+                    {% endif %}
+                  </div>
+                </div>
+              </article>
+            {% endfor %}
+          </div>
+        </section>
+      {% endfor %}
+
+      <div id="noMatchingDishes" style="display:none; text-align:center; padding:48px 16px; color:var(--text-muted);">
+        No dishes matched your search or filter.
+      </div>
+    {% endif %}
+  </main>
+
+  <!-- Floating Bottom Cart Bar -->
+  <div class="floating-cart-bar" id="floatingCartBar">
+    <div class="cart-bar-summary">
+      <span class="cart-bar-count" id="cartBarCount">0 items</span>
+      <span class="cart-bar-total" id="cartBarTotal">{{ restaurant.currency_symbol }}0.00</span>
+    </div>
+    <button type="button" class="btn btn-primary btn-sm" id="openCartDrawerBtn">View Cart &amp; Order &rarr;</button>
+  </div>
+
+  <!-- Item Detail Modal -->
+  <div class="modal-backdrop" id="dishDetailModal" aria-hidden="true">
+    <div class="modal-dialog" style="max-width:440px;">
+      <div class="modal-head">
+        <h2 id="detailModalTitle">Dish Details</h2>
+        <button type="button" class="btn btn-ghost btn-sm" id="closeDetailModalBtn">&times;</button>
+      </div>
+      <div id="detailModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Cart & Checkout Drawer -->
+  <div class="cart-drawer-backdrop" id="cartDrawerBackdrop" aria-hidden="true">
+    <div class="cart-drawer" role="dialog" aria-label="Your Order Cart">
+      <div class="cart-drawer-header">
+        <h2 id="cartDrawerTitle">Your Order</h2>
+        <button type="button" class="btn btn-ghost btn-sm" id="closeCartDrawerBtn">&times;</button>
+      </div>
+
+      <div class="cart-drawer-body">
+        <!-- Cart & Checkout View -->
+        <div id="cartCheckoutView">
+          <div id="cartItemsContainer"></div>
+
+          <div class="cart-totals-box" id="cartTotalsBox">
+            <div class="cart-total-line">
+              <span>Subtotal</span>
+              <span id="cartSubtotalVal">{{ restaurant.currency_symbol }}0.00</span>
+            </div>
+            <div class="cart-total-line grand">
+              <span>Total Order Value</span>
+              <span id="cartTotalVal">{{ restaurant.currency_symbol }}0.00</span>
+            </div>
+          </div>
+
+          <form id="checkoutForm">
+            <h3 style="font-size:1.02rem; margin:0 0 12px;">Customer &amp; Order Details</h3>
+
+            <div id="checkoutErrorBox" class="flash-banner flash-error" style="display:none; margin-bottom:14px;"></div>
+
+            <div class="form-group">
+              <label class="form-label" for="custName">Customer Name</label>
+              <input class="form-control" type="text" id="custName" required placeholder="Your full name">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="custPhone">Mobile Number</label>
+              <input class="form-control" type="tel" id="custPhone" required placeholder="e.g. +91 9876543210">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="orderType">Order Type</label>
+              <select class="form-control" id="orderType" required>
+                <option value="Dine-in">Dine-in</option>
+                <option value="Takeaway">Takeaway</option>
+              </select>
+            </div>
+
+            <div class="form-group" id="tableNumberGroup">
+              <label class="form-label" for="tableNumber">Table Number</label>
+              <input class="form-control" type="text" id="tableNumber" placeholder="e.g. Table 4">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="specialInstructions">Special Instructions (Optional)</label>
+              <textarea class="form-control" id="specialInstructions" placeholder="Allergies, spice preference, cutlery requests..."></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block btn-lg" id="placeOrderBtn">
+              Place Order &amp; Open WhatsApp
+            </button>
+
+            <p style="font-size:0.78rem; color:var(--text-muted); text-align:center; margin:10px 0 0;">
+              No online payment is charged. WhatsApp is used to send and confirm your order with {{ restaurant.name }}.
+            </p>
+          </form>
+        </div>
+
+        <!-- Order Saved + WhatsApp Confirmation View -->
+        <div id="orderConfirmationView" style="display:none;">
+          <div class="confirmation-box">
+            <div style="width:52px; height:52px; border-radius:50%; background:#dcfce7; color:#166534; display:inline-flex; align-items:center; justify-content:center; margin-bottom:10px;">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>
+            </div>
+            <h3 style="font-family:var(--font-serif); margin:0 0 4px;">Order Request Saved</h3>
+            <div class="confirmation-ref" id="confirmOrderRef">MC-000000</div>
+
+            <div class="whatsapp-notice-card" id="confirmNoticeText"></div>
+
+            <a id="confirmWhatsappBtn" href="#" target="_blank" rel="noopener" class="btn whatsapp-btn btn-block btn-lg" style="display:none; margin-bottom:10px;">
+              Send Order via WhatsApp
+            </a>
+
+            <div id="noWhatsappWarning" class="flash-banner flash-warning" style="display:none; text-align:left; margin-bottom:12px;">
+              This restaurant has not configured a WhatsApp number yet. Please copy your order summary below or contact {{ restaurant.contact_number or 'the staff' }} with your Order Reference.
+            </div>
+
+            <pre class="message-preview-pre" id="confirmMessagePreview"></pre>
+
+            <div style="display:flex; gap:10px;">
+              <button type="button" class="btn btn-secondary btn-block" id="copyOrderMsgBtn">Copy Order Message</button>
+              <button type="button" class="btn btn-ghost btn-block" id="startNewOrderBtn">Back to Menu</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/cart.js') }}"></script>
+{% endblock %}
+

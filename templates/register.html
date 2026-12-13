@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}Create Business Account — MenuCraft{% endblock %}
+
+{% block body %}
+<header class="site-header">
+  <div class="container nav-inner">
+    <a href="{{ url_for('landing') }}" class="brand-logo">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+          <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+          <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+          <path d="M14 14h3v3h-3zM19 14h2v2M14 19h2v2M19 19h2v2"/>
+        </svg>
+      </span>
+      <span>MenuCraft</span>
+    </a>
+    <div class="nav-actions" style="display:flex;">
+      {% include "partials/theme_toggle.html" %}
+      <a href="{{ url_for('auth.login') }}" class="btn btn-secondary btn-sm">Login</a>
+    </div>
+  </div>
+</header>
+
+<main class="auth-shell">
+  <div class="auth-card" style="max-width: 540px;">
+    <div class="auth-header">
+      <h1>Create Your Free Menu</h1>
+      <p>Register your restaurant, café, or food business to get started.</p>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="flash-stack">
+          {% for category, message in messages %}
+            <div class="flash-banner flash-{{ category }}">
+              <span>{{ message }}</span>
+              <button type="button" class="flash-close" aria-label="Dismiss">&times;</button>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <form method="post" action="{{ url_for('auth.register') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <div class="form-row-2">
+        <div class="form-group">
+          <label class="form-label" for="owner_name">Owner Name</label>
+          <input class="form-control" type="text" id="owner_name" name="owner_name" value="{{ form_data.owner_name }}" placeholder="e.g. Aarav Mehta" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="business_type">Business Type</label>
+          <select class="form-control" id="business_type" name="business_type" required>
+            {% for btype in business_types %}
+              <option value="{{ btype }}" {% if form_data.business_type == btype %}selected{% endif %}>{{ btype }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="business_name">Business Name</label>
+        <input class="form-control" type="text" id="business_name" name="business_name" value="{{ form_data.business_name }}" placeholder="e.g. Café Aroma" required>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="email">Business Email</label>
+        <input class="form-control" type="email" id="email" name="email" value="{{ form_data.email }}" placeholder="owner@cafearoma.com" required>
+      </div>
+
+      <div class="form-row-2">
+        <div class="form-group">
+          <label class="form-label" for="password">Password</label>
+          <input class="form-control" type="password" id="password" name="password" minlength="8" placeholder="Min. 8 characters" required>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="confirm_password">Confirm Password</label>
+          <input class="form-control" type="password" id="confirm_password" name="confirm_password" minlength="8" placeholder="Re-enter password" required>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block btn-lg">Create Business Account</button>
+    </form>
+
+    <div class="auth-footer">
+      Already have an account? <a href="{{ url_for('auth.login') }}">Sign in here</a>
+    </div>
+  </div>
+</main>
+{% endblock %}
+

@@ -1,0 +1,95 @@
+<!-- Chef Basil — MenuCraft's Food-Named Personalized AI Guide -->
+<div
+  class="basil-widget no-print"
+  id="chefBasilWidget"
+  data-endpoint="{{ url_for('assistant.ask_chef_basil') }}"
+  data-page="{{ active_nav|default('landing') }}"
+  data-authed="{{ '1' if current_user.is_authenticated else '0' }}"
+>
+  <button type="button" class="basil-fab" id="basilToggleBtn" aria-expanded="false" aria-controls="basilPanel">
+    <span class="basil-avatar" aria-hidden="true">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+        <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+      </svg>
+    </span>
+    <span class="basil-fab-text">
+      <strong>Ask Chef Basil</strong>
+      <small>AI Menu Guide</small>
+    </span>
+  </button>
+
+  <section class="basil-panel" id="basilPanel" aria-label="Chef Basil AI Assistant" hidden>
+    <header class="basil-header">
+      <div class="basil-header-left">
+        <span class="basil-avatar" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/>
+            <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>
+          </svg>
+        </span>
+        <div>
+          <div class="basil-name">Chef Basil</div>
+          <div class="basil-role">
+            {% if current_user.is_authenticated %}
+              Personalized Guide for {{ restaurant.name }}
+            {% else %}
+              Your MenuCraft Pitch &amp; Step Guide
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      <button type="button" class="basil-close" id="basilCloseBtn" aria-label="Close Chef Basil">&times;</button>
+    </header>
+
+    <div class="basil-quick-bar">
+      <button type="button" class="basil-chip" data-basil-step="1">5-Step Tour</button>
+      <button type="button" class="basil-chip" data-basil-query="Explain how to pitch this">Pitch Script</button>
+      <button type="button" class="basil-chip" data-basil-query="Recommend Indian food">Indian Food</button>
+      <button type="button" class="basil-chip" data-basil-query="Recommend world cuisines">World Foods</button>
+      {% if current_user.is_authenticated %}
+        <button type="button" class="basil-chip" data-basil-query="What should I do next?">My Next Step</button>
+      {% else %}
+        <button type="button" class="basil-chip" data-basil-query="How does WhatsApp ordering work?">WhatsApp Flow</button>
+      {% endif %}
+    </div>
+
+    <div class="basil-messages" id="basilMessages">
+      <div class="basil-msg basil-msg-bot">
+        <div class="basil-msg-title">
+          {% if current_user.is_authenticated %}
+            Hi {{ current_user.owner_name }}! I'm Chef Basil.
+          {% else %}
+            Hi! I'm Chef Basil, your MenuCraft AI guide.
+          {% endif %}
+        </div>
+        <p>
+          {% if current_user.is_authenticated %}
+            I'm here to help you run <strong>{{ restaurant.name }}</strong> step by step. Tap <strong>5-Step Tour</strong>, ask what to do next, or type any question below!
+          {% else %}
+            Want to explain MenuCraft to a restaurant owner in 30 seconds or see how every step works? Tap a button above or ask me anything!
+          {% endif %}
+        </p>
+      </div>
+    </div>
+
+    <div class="basil-step-nav" id="basilStepNav" hidden>
+      <button type="button" class="btn btn-secondary btn-sm" id="basilPrevStepBtn">&larr; Previous</button>
+      <span id="basilStepCounter" style="font-size:0.8rem; font-weight:700; color:var(--text-secondary);">Step 1 of 5</span>
+      <button type="button" class="btn btn-primary btn-sm" id="basilNextStepBtn">Next &rarr;</button>
+    </div>
+
+    <form class="basil-input-row" id="basilForm">
+      <input
+        type="text"
+        id="basilInput"
+        class="form-control"
+        placeholder="Ask Chef Basil anything..."
+        autocomplete="off"
+        required
+      >
+      <button type="submit" class="btn btn-primary btn-sm">Ask</button>
+    </form>
+  </section>
+</div>
+

@@ -1,0 +1,152 @@
+{% extends "dashboard_base.html" %}
+
+{% block title %}Categories — {{ restaurant.name }} | MenuCraft{% endblock %}
+{% block page_title %}Menu Categories{% endblock %}
+
+{% block dashboard_content %}
+<div class="dash-grid-2" style="grid-template-columns: 0.9fr 1.4fr; align-items: start;">
+  <!-- Create Category Form -->
+  <section class="panel-card">
+    <div class="panel-header">
+      <h2 class="panel-title">Add New Category</h2>
+    </div>
+
+    <form method="post" action="{{ url_for('create_category') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <div class="form-group">
+        <label class="form-label" for="cat_name">Category Name</label>
+        <input class="form-control" type="text" id="cat_name" name="name" placeholder="e.g. Starters, Wood-Fired Pizza, Beverages" required>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="cat_desc">Description (Optional)</label>
+        <textarea class="form-control" id="cat_desc" name="description" placeholder="Short note shown beneath the category heading"></textarea>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="cat_order">Display Order</label>
+        <input class="form-control" type="number" id="cat_order" name="display_order" min="0" value="0">
+        <span class="form-hint">Lower numbers appear first on your customer menu.</span>
+      </div>
+
+      <div class="form-group">
+        <label class="checkbox-row">
+          <input type="checkbox" name="is_active" checked>
+          <span>Active (visible on public menu)</span>
+        </label>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block">Create Category</button>
+    </form>
+  </section>
+
+  <!-- Existing Categories Table -->
+  <section class="panel-card">
+    <div class="panel-header">
+      <h2 class="panel-title">Your Categories ({{ categories|length }})</h2>
+    </div>
+
+    {% if categories %}
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Order</th>
+              <th>Category</th>
+              <th>Items</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for cat in categories %}
+              <tr>
+                <td style="font-weight:700;">{{ cat.display_order }}</td>
+                <td>
+                  <div style="font-weight:700;">{{ cat.name }}</div>
+                  {% if cat.description %}
+                    <div style="font-size:0.8rem; color:var(--text-muted);">{{ cat.description }}</div>
+                  {% endif %}
+                </td>
+                <td>{{ cat.item_count }}</td>
+                <td>
+                  <form method="post" action="{{ url_for('toggle_category', category_id=cat.id) }}" style="display:inline;">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="badge {% if cat.is_active %}badge-open{% else %}badge-closed{% endif %}" style="border:none; cursor:pointer;" title="Click to toggle">
+                      {{ 'Active' if cat.is_active else 'Inactive' }}
+                    </button>
+                  </form>
+                </td>
+                <td>
+                  <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                    <button
+                      type="button"
+                      class="btn btn-secondary btn-sm edit-category-btn"
+                      data-id="{{ cat.id }}"
+                      data-name="{{ cat.name }}"
+                      data-description="{{ cat.description }}"
+                      data-order="{{ cat.display_order }}"
+                      data-active="{{ cat.is_active }}"
+                    >Edit</button>
+                    <form method="post" action="{{ url_for('delete_category', category_id=cat.id) }}" onsubmit="return confirm('Delete category \'{{ cat.name|e }}\' and all {{ cat.item_count }} item(s) inside it?');">
+                      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                      <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <p style="color:var(--text-muted); margin:0;">
+        No categories yet. Create your first category on the left (e.g., Starters, Main Course, Beverages).
+      </p>
+    {% endif %}
+  </section>
+</div>
+
+<!-- Edit Category Modal -->
+<div class="modal-backdrop" id="editCategoryModal" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-head">
+      <h2>Edit Category</h2>
+      <button type="button" class="btn btn-ghost btn-sm close-modal-btn" data-close="editCategoryModal">&times;</button>
+    </div>
+
+    <form method="post" id="editCategoryForm">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <div class="form-group">
+        <label class="form-label" for="edit_cat_name">Category Name</label>
+        <input class="form-control" type="text" id="edit_cat_name" name="name" required>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="edit_cat_desc">Description</label>
+        <textarea class="form-control" id="edit_cat_desc" name="description"></textarea>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="edit_cat_order">Display Order</label>
+        <input class="form-control" type="number" id="edit_cat_order" name="display_order" min="0">
+      </div>
+
+      <div class="form-group">
+        <label class="checkbox-row">
+          <input type="checkbox" id="edit_cat_active" name="is_active">
+          <span>Active (visible on public menu)</span>
+        </label>
+      </div>
+
+      <div style="display:flex; gap:10px; justify-content:flex-end;">
+        <button type="button" class="btn btn-secondary close-modal-btn" data-close="editCategoryModal">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
