@@ -11,18 +11,19 @@ It has **two separate experiences**:
 ## Preview
 
 ### Landing Page & Chef Basil AI Guide (Light & Dark Themes)
-![MenuCraft Landing Page](docs/screenshots/landing-page.png)
-![MenuCraft Landing Page — Dark Theme](docs/screenshots/landing-dark.png)
-
-### Owner Dashboard (Dark Theme)
-![MenuCraft Owner Dashboard](docs/screenshots/dashboard-dark.png)
+| Light Theme | Dark Theme |
+| :---: | :---: |
+| ![MenuCraft Landing Page — Light](docs/screenshots/landing-page.png) | ![MenuCraft Landing Page — Dark](docs/screenshots/landing-dark.png) |
 
 ### Customer Digital Menu (Veg & Non-Veg + Live Cart)
-![Customer Digital Menu — Light Theme](docs/screenshots/customer-menu-desktop.png)
-![Customer Digital Menu — Dark Theme](docs/screenshots/customer-menu-dark.png)
+| Light Theme | Dark Theme |
+| :---: | :---: |
+| ![Customer Digital Menu — Light](docs/screenshots/customer-menu-desktop.png) | ![Customer Digital Menu — Dark](docs/screenshots/customer-menu-dark.png) |
 
-### Indian & World Cuisines Explorer (36 Dishes across 17 Cuisines)
-![World Cuisines Showcase](docs/screenshots/world-cuisines.png)
+### Owner Dashboard & World Cuisines Explorer
+| Owner Dashboard (Dark Theme) | Indian & World Cuisines (36 Dishes) |
+| :---: | :---: |
+| ![MenuCraft Owner Dashboard — Dark](docs/screenshots/dashboard-dark.png) | ![World Cuisines Showcase](docs/screenshots/world-cuisines.png) |
 
 ---
 
