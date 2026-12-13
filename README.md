@@ -47,8 +47,8 @@ It has **two separate experiences**:
 
 1. **Clone the repository and open the folder:**
    ```powershell
-   git clone <your-repo-url>
-   cd "QR Menu Project"
+   git clone https://github.com/Tirth-67/QR-MenuCraft.git
+   cd QR-MenuCraft
    ```
 
 2. **Create and activate a virtual environment:**
