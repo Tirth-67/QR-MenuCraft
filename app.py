@@ -23,7 +23,7 @@ from flask import (
     url_for,
 )
 from flask_login import current_user, login_required
-from flask_wtf.csrf import CSRFError, CSRFProtect
+from flask_wtf.csrf import CSRFError, CSRFProtect, generate_csrf
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from assistant import assistant_bp
@@ -113,7 +113,7 @@ def create_app(test_config: dict | None = None) -> Flask:
         SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SECURE=is_vercel,
         SESSION_COOKIE_SAMESITE="Lax",
-        WTF_CSRF_TIME_LIMIT=3600,
+        WTF_CSRF_TIME_LIMIT=86400,
     )
 
     if test_config:
@@ -125,6 +125,7 @@ def create_app(test_config: dict | None = None) -> Flask:
     init_db(app.config["DATABASE"])
 
     csrf.init_app(app)
+    csrf.exempt(assistant_bp)
     login_manager.init_app(app)
     app.register_blueprint(auth_bp)
     app.register_blueprint(assistant_bp)
@@ -188,6 +189,10 @@ def create_app(test_config: dict | None = None) -> Flask:
     @app.route("/media/qr/<path:filename>")
     def serve_qr(filename: str):
         return send_from_directory(app.config["QR_FOLDER"], Path(filename).name)
+
+    @app.route("/api/csrf-token")
+    def get_csrf_token():
+        return jsonify({"csrf_token": generate_csrf()})
 
     # ------------------------------------------------------------------
     # Public Marketing Landing Page & World Cuisines Showcase

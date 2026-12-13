@@ -8,7 +8,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const isRestaurantOpen = root.dataset.isOpen === "1";
   const orderEndpoint = root.dataset.orderEndpoint;
   const storageKey = `menucraft_cart_${slug}`;
-  const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || "";
+  let csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || "";
 
   // Build catalog lookup from rendered dish cards (avoiding duplicate entries across Featured + Category)
   const catalog = new Map();
@@ -413,7 +413,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       try {
-        const res = await fetch(orderEndpoint, {
+        let res = await fetch(orderEndpoint, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
@@ -421,6 +421,26 @@ document.addEventListener("DOMContentLoaded", () => {
           },
           body: JSON.stringify(payload),
         });
+
+        // Refresh CSRF token once automatically if stale
+        if (res.status === 400) {
+          const checkData = await res.clone().json().catch(() => ({}));
+          if ((checkData.error || "").toLowerCase().includes("security token")) {
+            const tokenRes = await fetch("/api/csrf-token");
+            if (tokenRes.ok) {
+              const tokenJson = await tokenRes.json();
+              csrfToken = tokenJson.csrf_token || csrfToken;
+              res = await fetch(orderEndpoint, {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                  "X-CSRFToken": csrfToken,
+                },
+                body: JSON.stringify(payload),
+              });
+            }
+          }
+        }
 
         const data = await res.json();
         if (!res.ok) {

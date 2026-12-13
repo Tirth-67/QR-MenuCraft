@@ -659,7 +659,25 @@ def test_world_cuisines_images_recommendations_and_import(app_ctx):
     assert b"Hyderabadi Chicken Dum Biryani" in public_res.data
     assert b"data-theme-toggle" in public_res.data
 
-    # 5. Verify culinary background image & dark mode stylesheet
+    # 3. Chef Basil works even without stale/missing CSRF token (read-only AI guide)
+    no_csrf_res = anon.post(
+        "/api/assistant/ask",
+        json={"message": "Explain how to pitch this", "page": "landing"},
+    )
+    assert no_csrf_res.status_code == 200
+    assert no_csrf_res.get_json()["assistant_name"] == "Chef Basil"
+
+    # State-changing order endpoint still strictly requires CSRF & /api/csrf-token works
+    blocked_order = anon.post(
+        "/api/menu/global-spice-cafe/orders",
+        json={"customer_name": "Test", "customer_phone": "9999999999", "order_type": "Takeaway", "items": []},
+    )
+    assert blocked_order.status_code == 400
+    token_res = anon.get("/api/csrf-token")
+    assert token_res.status_code == 200
+    assert token_res.get_json()["csrf_token"]
+
+    # 4. Verify culinary background image & dark mode stylesheet
     bg_path = Path(app.root_path) / "static" / "images" / "bg" / "restaurant_bg.jpg"
     assert bg_path.is_file()
     with Image.open(bg_path) as im:
