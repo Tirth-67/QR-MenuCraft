@@ -1,5 +1,7 @@
 # MenuCraft — Smart Digital Menu & QR Ordering
 
+**Live Website:** https://qr-menu-craft.vercel.app/
+
 **MenuCraft** lets restaurants, cafés, bakeries, and food businesses create a digital menu, print a table QR code, and receive orders straight to their dashboard and WhatsApp—with **no app downloads** and **no commissions**.
 
 It includes **two separate experiences**:
@@ -62,7 +64,7 @@ It includes **two separate experiences**:
 
 ---
 
-## Run Locally (Windows PowerShell)
+## Run Locally (Optional Development)
 
 ```powershell
 git clone https://github.com/Tirth-67/QR-MenuCraft.git
@@ -73,15 +75,13 @@ pip install -r requirements.txt
 python app.py
 ```
 
-Open **http://127.0.0.1:5000/** in your browser.
-
 To run the automated tests:
 
 ```powershell
 pytest -v
 ```
 
-> **Note:** Local QR codes use `http://127.0.0.1:5000` for testing on your computer. When deploying to a real website, set `$env:BASE_URL="https://your-domain.com"` and click **Regenerate QR Code** in the dashboard. No online payments are processed—orders are confirmed via WhatsApp.
+> **Note:** Live QR codes point to `https://qr-menu-craft.vercel.app/menu/<slug>` (configurable via `BASE_URL`). No online payments are processed—orders are confirmed directly via WhatsApp.
 
 ---
 

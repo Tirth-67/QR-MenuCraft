@@ -118,7 +118,7 @@ PAGE_GUIDES = {
         "title": "QR Code Generator",
         "reply": (
             "This page creates a ready-to-print PNG QR card for your restaurant. Download it for table stickers or click Print QR. "
-            "Note: 127.0.0.1 works for local demos on this PC; set BASE_URL to your live domain before printing for public phones."
+            "Customers scan it with any smartphone camera to open your live menu directly."
         ),
     },
     "settings": {
@@ -386,12 +386,12 @@ def ask_chef_basil():
             }
         )
 
-    if any(k in q for k in ("qr", "scan", "print", "localhost", "127.0.0.1", "phone", "camera")):
+    if any(k in q for k in ("qr", "scan", "print", "phone", "camera", "link", "url")):
         reply = (
             "QR Code Guide:\n"
             "• Every restaurant gets a unique PNG QR card with its name printed underneath.\n"
-            "• Locally, the QR points to http://127.0.0.1:5000/menu/<slug>, which works on your own computer for demos.\n"
-            "• When you deploy online later, set the BASE_URL environment variable to your public domain and click 'Regenerate QR Code' so any smartphone can scan it!"
+            "• Your QR code points directly to https://qr-menu-craft.vercel.app/menu/<slug>, ready for any customer's smartphone camera.\n"
+            "• If you ever customize your restaurant URL slug or domain, click 'Regenerate QR Code' so printed cards stay up to date."
         )
         return jsonify(
             {

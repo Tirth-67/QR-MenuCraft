@@ -42,13 +42,9 @@
       </div>
 
       <div class="notice-box">
-        <strong>Localhost vs Live Domain Notice:</strong><br>
-        {% if is_localhost %}
-          Your QR code currently encodes <code>{{ base_url }}</code>, which is ideal for local development and testing on this computer.
-          Because <code>127.0.0.1</code> only points to your local machine, customers on separate phones over the internet cannot reach it until you host the app and set the <code>BASE_URL</code> environment variable (for example <code>BASE_URL=https://menu.yourrestaurant.com</code>) and click <strong>Regenerate QR Code</strong>.
-        {% else %}
-          Your QR code encodes <code>{{ base_url }}</code>. If you ever change your domain or restaurant slug, click <strong>Regenerate QR Code</strong> so printed cards match the new URL.
-        {% endif %}
+        <strong>Printable QR Tip:</strong><br>
+        Your QR code encodes <code>{{ menu_url }}</code> so customers on any smartphone can scan and open your digital menu right away.
+        If you ever change your restaurant slug or domain, click <strong>Regenerate QR Code</strong> before printing new table cards.
       </div>
     </div>
   </div>

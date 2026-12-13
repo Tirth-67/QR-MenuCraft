@@ -36,7 +36,7 @@ def _load_font(size: int, bold: bool = False) -> ImageFont.ImageFont | ImageFont
 
 def build_public_menu_url(base_url: str, slug: str) -> str:
     """Construct the full public menu URL encoded inside the restaurant's QR code."""
-    clean_base = (base_url or "http://127.0.0.1:5000").strip().rstrip("/")
+    clean_base = (base_url or "https://qr-menu-craft.vercel.app").strip().rstrip("/")
     return f"{clean_base}/menu/{slug}"
 
 

@@ -76,14 +76,14 @@ def _load_or_create_secret_key(instance_path: str) -> str:
 
 
 def _resolve_base_url() -> str:
-    """Resolve public BASE_URL from env or Vercel deployment environment variables."""
+    """Resolve public BASE_URL from env, Vercel deployment env vars, or live site."""
     if os.environ.get("BASE_URL"):
         return os.environ["BASE_URL"].strip().rstrip("/")
     if os.environ.get("VERCEL_PROJECT_PRODUCTION_URL"):
         return f"https://{os.environ['VERCEL_PROJECT_PRODUCTION_URL'].strip()}"
     if os.environ.get("VERCEL_URL"):
         return f"https://{os.environ['VERCEL_URL'].strip()}"
-    return "http://127.0.0.1:5000"
+    return "https://qr-menu-craft.vercel.app"
 
 
 def create_app(test_config: dict | None = None) -> Flask:
@@ -1103,7 +1103,6 @@ def create_app(test_config: dict | None = None) -> Flask:
     @require_restaurant
     def qr_code_page(restaurant):
         qr_filename, menu_url = _ensure_qr_exists(restaurant)
-        is_localhost = "127.0.0.1" in menu_url or "localhost" in menu_url
 
         return render_template(
             "qr_code.html",
@@ -1111,7 +1110,6 @@ def create_app(test_config: dict | None = None) -> Flask:
             qr_filename=qr_filename,
             menu_url=menu_url,
             base_url=app.config["BASE_URL"],
-            is_localhost=is_localhost,
             active_nav="qr",
         )
 

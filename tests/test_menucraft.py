@@ -40,7 +40,7 @@ def app_ctx(tmp_path: Path):
             "DATABASE": str(db_path),
             "UPLOAD_FOLDER": str(upload_dir),
             "QR_FOLDER": str(qr_dir),
-            "BASE_URL": "http://127.0.0.1:5000",
+            "BASE_URL": "https://qr-menu-craft.vercel.app",
             "SECRET_KEY": "test-secret-key",
         }
     )
@@ -248,7 +248,7 @@ def test_full_restaurant_lifecycle_and_whatsapp_order(app_ctx):
     # 4. QR Code generation & PNG download
     qr_page = client.get("/dashboard/qr")
     assert qr_page.status_code == 200
-    assert b"http://127.0.0.1:5000/menu/cafe-aroma" in qr_page.data
+    assert b"https://qr-menu-craft.vercel.app/menu/cafe-aroma" in qr_page.data
     qr_files = list(qr_dir.glob("qr_cafe-aroma_*.png"))
     assert qr_files
     assert client.get(f"/media/qr/{qr_files[0].name}").status_code == 200
@@ -317,7 +317,7 @@ def test_full_restaurant_lifecycle_and_whatsapp_order(app_ctx):
             "DATABASE": str(db_path),
             "UPLOAD_FOLDER": str(upload_dir),
             "QR_FOLDER": str(qr_dir),
-            "BASE_URL": "http://127.0.0.1:5000",
+            "BASE_URL": "https://qr-menu-craft.vercel.app",
             "SECRET_KEY": "test-secret-key",
         }
     )
